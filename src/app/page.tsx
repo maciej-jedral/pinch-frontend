@@ -1,3 +1,4 @@
+import { HealthBadge } from "@/components/HealthBadge";
 import { HelloCard } from "@/components/HelloCard";
 import { fetchHello } from "@/lib/hello";
 
@@ -16,6 +17,7 @@ export default async function Home() {
         message={hello?.message ?? "Hello from Next.js. It worked!"}
         database={hello?.database ?? "unreachable"}
       />
+      <HealthBadge />
     </div>
   );
 }
