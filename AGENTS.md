@@ -22,8 +22,8 @@ in the meta repo.
   `BACKEND_INTERNAL_URL=https://api.pinchapp.fyi`; env changes need a manual Redeploy. Node 24
   (`engines` in `package.json`, read by Vercel and CI).
 - **CI** — `.github/workflows/checks.yml`: on PRs and pushes to `main`, job **Checks** runs `npm ci`,
-  lint, typecheck, `format:check`, test (no build: Vercel builds every PR). **Checks** is a required
-  status check on `main` (GitHub ruleset). `.github/workflows/code-review.yml` runs the AI reviewer
+  lint, typecheck, `format:check`, test (no build: Vercel builds every PR). `main` has a GitHub ruleset
+  (no bypass): PR required, **Checks** and **Vercel** must pass. `.github/workflows/code-review.yml` runs the AI reviewer
   (meta `AGENTS.md`); its rules for this repo: `.github/review-rules.md`.
 - **Bundlers** — webpack in dev, Turbopack in prod. `next.config.ts` has a `webpack()` override (watch
   polling only) and a load-bearing empty `turbopack: {}`; mirror any real webpack customisation.
