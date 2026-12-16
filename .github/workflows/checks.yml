@@ -1,0 +1,29 @@
+# Lint, typecheck, format and tests for every PR and every push to main
+# (spec: docs/specs/0002-frontend-checks.md in the pinch meta repo).
+# "Checks" is a required status check on main. `next build` is not run here: Vercel builds every PR.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: package.json
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run format:check
+      - run: npm test
