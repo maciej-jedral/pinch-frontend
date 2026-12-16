@@ -19,7 +19,8 @@ in the meta repo.
   `npm run format`.
 - **Hosting** — Vercel Hobby via the GitHub integration (push to `main` → prod, PR → preview), functions
   in `fra1`, domains `pinchapp.fyi` + `www` (redirect). Server-side fetch to
-  `BACKEND_INTERNAL_URL=https://api.pinchapp.fyi`; env changes need a manual Redeploy. No CI workflow:
-  Vercel's `next build` (typecheck) is the only gate.
+  `BACKEND_INTERNAL_URL=https://api.pinchapp.fyi`; env changes need a manual Redeploy. No checks
+  workflow: Vercel's `next build` (typecheck) is the only gate. `.github/workflows/code-review.yml` runs
+  the AI reviewer (meta `AGENTS.md`); its rules for this repo: `.github/review-rules.md`.
 - **Bundlers** — webpack in dev, Turbopack in prod. `next.config.ts` has a `webpack()` override (watch
   polling only) and a load-bearing empty `turbopack: {}`; mirror any real webpack customisation.
