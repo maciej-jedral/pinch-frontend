@@ -13,19 +13,24 @@ classes.
 - **Details on demand.** Names first, details on choosing, secondary data (the nutrition breakdown)
   behind a control.
 - **Wording** uses the domain model's terms (`../docs/domain/domain-model.md` in the meta repo), short,
-  with no helper text: "Meals", "Search", "No meals match", "Per serving".
+  with no helper text: "Meals", "Search or ask the chef…", "Serves 2", "Per serving". The chef's hint
+  card is the one sentence of guidance (Lines and marks).
 
 ## Colour
 
-| Use                                     | Value                                | Class                                                   |
-| --------------------------------------- | ------------------------------------ | ------------------------------------------------------- |
-| Background                              | `#fafaf9`                            | `bg-background`                                         |
-| Text                                    | `#111`                               | `text-foreground`                                       |
-| Secondary text, inactive controls       | Tailwind neutral 500                 | `text-neutral-500`                                      |
-| Step numbers, placeholders              | neutral 400                          | `text-neutral-400`, `placeholder:text-neutral-400`      |
-| Hairlines                               | neutral 200 (dividers), 300 (fields) | `border-neutral-200`, `border-neutral-300`              |
-| Hover and focus on grey controls        | neutral 900                          | `hover:text-neutral-900 focus-visible:text-neutral-900` |
-| Brand mark only (logo, wordmark, icons) | `#6b4fbb`                            | `text-brand`                                            |
+| Use                               | Value                                | Class                                                   |
+| --------------------------------- | ------------------------------------ | ------------------------------------------------------- |
+| Background                        | `#fafaf9`                            | `bg-background`                                         |
+| Text                              | `#111`                               | `text-foreground`                                       |
+| Secondary text, inactive controls | Tailwind neutral 500                 | `text-neutral-500`                                      |
+| Step numbers, placeholders        | neutral 400                          | `text-neutral-400`, `placeholder:text-neutral-400`      |
+| Hairlines                         | neutral 200 (dividers), 300 (fields) | `border-neutral-200`, `border-neutral-300`              |
+| Hover and focus on grey controls  | neutral 900                          | `hover:text-neutral-900 focus-visible:text-neutral-900` |
+| Brand mark, and the chef at work  | `#6b4fbb`                            | `text-brand`                                            |
+
+The violet is the logo, the wordmark and the app icons, and otherwise only the chef at work: the hat
+while it listens, the dots in the field, the stroke round the hat while it thinks. Selection and focus
+are never violet.
 
 The colours are CSS variables in `src/app/globals.css`, mapped to Tailwind under `@theme`.
 
@@ -33,13 +38,14 @@ The colours are CSS variables in `src/app/globals.css`, mapped to Tailwind under
 
 Geist Sans (`font-sans`), two weights: normal and `font-medium`.
 
-| Role                                | Phones            | From `md` up        |
-| ----------------------------------- | ----------------- | ------------------- |
-| Controls: tabs, links, column heads | 14 px `text-sm`   | 14 px `text-sm`     |
-| Content: lists, steps, tables       | 16 px `text-base` | 16 px `text-base`   |
-| The screen's title                  | 24 px `text-2xl`  | 30 px `md:text-3xl` |
+| Role                                | Phones            | From `md` up      |
+| ----------------------------------- | ----------------- | ----------------- |
+| Controls: tabs, links, column heads | 14 px `text-sm`   | 14 px `text-sm`   |
+| Content: lists, steps, tables       | 16 px `text-base` | 16 px `text-base` |
+| The screen's title                  | 24 px `text-2xl`  | 24 px `text-2xl`  |
 
-- Lists of names on phones are the one exception: 20 px (`text-xl`), reading like a menu.
+- Lists of names on phones are the one exception: 18 px (`text-lg`), reading like a menu.
+- The wordmark is 18 px `font-medium` beside a 40 px logo.
 - Large text is slightly tighter and balanced: `tracking-tight text-balance`.
 - Numbers use tabular figures: `tabular-nums`. Energy is a whole number, other Nutrients one decimal
   (`src/lib/format.ts`).
@@ -51,17 +57,31 @@ Geist Sans (`font-sans`), two weights: normal and `font-medium`.
 - The chosen tab is underlined text (`underline underline-offset-8 decoration-1`); the others are grey.
 - The current item in a list is `font-medium`; the others are grey.
 - Focus is shown by an underline or darker text (`focus-visible:underline`), not an outline ring.
+- From `md` up the search field's line is level with the chosen tab's underline; a change to the
+  heading's height or the tabs' margin moves one of them.
+- **The one card:** the chef's first-use hint, under the hat with a small arrow pointing up at it
+  (white, `border-neutral-200`, `rounded-lg`, a soft shadow). It floats over the list and goes once
+  this browser has asked the chef. No other cards, boxes, shadows or badges.
 
 ## Icons
 
 Rare, and drawn in one thin line: 32 × 32 viewBox, `strokeWidth={1.5}`, round caps and joins,
-`stroke="currentColor"`, `aria-hidden`. Today: the pot logo (`Logo`) and the plate mark (`PlateIcon`).
-Direction uses text arrows (`←`, `→`), with the action as the accessible name and tooltip.
+`stroke="currentColor"`, `aria-hidden`. Today: the pot logo (`Logo`, 40 px) and the chef's hat
+(`ChefHat`, 36 px in the search field, `neutral-400` at rest). The servings are words ("Serves 2"), not
+a mark. Small controls are drawn the same way at their size: the reply line's × (16 px, 1.25 stroke).
+Direction and Enter use text glyphs (`←`, `→`, `↵`), with the action as the accessible name and tooltip.
 
 ## Motion
 
-One: the `fade-in` class in `globals.css`, 120 ms when a Meal or a tab appears, off with
-`prefers-reduced-motion`. No slide-ins.
+Rare and quiet, all in `globals.css`, all off with `prefers-reduced-motion` (the dots stand still, the
+hat only changes colour). No slide-ins.
+
+- `fade-in`: 120 ms when a Meal, a tab or the hint appears.
+- The chef listening: seven 6 px violet dots in the field, in place of its text, rise up to 7 px with
+  the voice (`VoiceDots`); without a voice level, a slow wave (`voice-wave`). One thing moves at a
+  time: the hat stays still.
+- The chef thinking: the hat's outline fades to 30 % and a short violet stroke travels round it,
+  2.4 s a lap (`hat-trace`).
 
 ## Layout
 
@@ -75,6 +95,9 @@ One: the `fade-in` class in `globals.css`, 120 ms when a Meal or a tab appears, 
 ## Interaction
 
 - Lists are reachable by keyboard: `/` focuses search, ↑ ↓ move, Enter opens, Esc clears.
+- The chef: Enter in the field (or the "Ask the chef" row) sends the text; the hat records. While it
+  listens, tapping the hat again or a click elsewhere sends (that click does nothing else), and Esc
+  cancels. Its answer sits on one line above the list, with a ×.
 - Buttons show the pointer cursor (`globals.css`).
 - Pinch installs to the home screen (`manifest.ts`, `apple-icon.tsx`).
 
