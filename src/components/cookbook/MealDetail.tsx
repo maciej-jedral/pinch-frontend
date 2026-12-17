@@ -33,11 +33,11 @@ export default function MealDetail({
             Meals
           </button>
         )}
-        <h2 className="text-2xl leading-snug font-medium tracking-tight text-balance md:text-3xl">
+        <h2 className="text-2xl leading-snug font-medium tracking-tight text-balance">
           {meal.name}
         </h2>
 
-        <div role="tablist" className="mt-6 flex gap-6 text-sm">
+        <div role="tablist" className="mt-6 flex gap-6 text-sm md:mt-8">
           {TABS.map((name) => (
             <button
               key={name}

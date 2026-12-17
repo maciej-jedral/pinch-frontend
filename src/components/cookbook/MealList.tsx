@@ -320,7 +320,7 @@ export default function MealList({
                 scroll={!mealOpen}
                 onClick={onOpen}
                 aria-current={isShown ? "page" : undefined}
-                className={`block w-full py-5 text-left text-xl leading-snug tracking-tight text-balance focus-visible:underline focus-visible:outline-none md:py-1.5 md:text-base md:tracking-normal ${isShown ? "md:font-medium" : "md:text-neutral-500 md:hover:text-neutral-900 md:focus-visible:text-neutral-900"}`}
+                className={`block w-full py-4 text-left text-lg leading-snug tracking-tight text-balance focus-visible:underline focus-visible:outline-none md:py-1.5 md:text-base md:tracking-normal ${isShown ? "md:font-medium" : "md:text-neutral-500 md:hover:text-neutral-900 md:focus-visible:text-neutral-900"}`}
               >
                 {meal.name}
               </Link>
@@ -332,7 +332,7 @@ export default function MealList({
             <button
               type="button"
               onClick={askTyped}
-              className="group flex w-full items-center gap-3 py-5 text-left text-xl leading-snug tracking-tight text-neutral-500 hover:text-neutral-900 focus-visible:text-neutral-900 focus-visible:outline-none md:py-1.5 md:text-base md:tracking-normal"
+              className="group flex w-full items-center gap-3 py-4 text-left text-lg leading-snug tracking-tight text-neutral-500 hover:text-neutral-900 focus-visible:text-neutral-900 focus-visible:outline-none md:py-1.5 md:text-base md:tracking-normal"
             >
               <ChefHat className="size-6 shrink-0 md:size-5" />
               <span className="min-w-0 truncate">
