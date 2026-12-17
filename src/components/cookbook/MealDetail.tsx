@@ -42,7 +42,7 @@ export default function MealDetail({
             title={`Serves ${meal.yield}`}
             className="flex shrink-0 items-center gap-1.5 text-base text-neutral-500 tabular-nums"
           >
-            <PlateIcon className="size-6" />
+            <PlateIcon className="size-7" />
             <span className="sr-only">Serves</span>
             {meal.yield}
           </p>

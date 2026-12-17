@@ -1,13 +1,54 @@
-import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { askChef, type ChefResult } from "@/lib/chef";
 import { MEALS } from "./fixtures";
 import MealList from "./MealList";
 
-function renderList() {
+vi.mock("@/lib/chef", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/chef")>()),
+  askChef: vi.fn(),
+}));
+
+function chefAnswers(result: ChefResult) {
+  vi.mocked(askChef).mockResolvedValue(result);
+}
+
+function found(heard: string, mealIds: string[]): ChefResult {
+  return {
+    kind: "reply",
+    reply: {
+      heard,
+      actions: [{ type: "searchMeals", mealIds }],
+      message: null,
+    },
+  };
+}
+
+function renderList(onChefFound = vi.fn()) {
   return render(
-    <MealList meals={MEALS} shownId="1" mealOpen={false} onOpen={vi.fn()} />,
+    <MealList
+      meals={MEALS}
+      shownId="1"
+      mealOpen={false}
+      onOpen={vi.fn()}
+      onChefFound={onChefFound}
+    />,
   );
 }
+
+beforeEach(() => {
+  localStorage.clear();
+});
+
+afterEach(() => {
+  vi.mocked(askChef).mockReset();
+});
 
 const names = () =>
   screen.queryAllByRole("link").map((link) => link.textContent);
@@ -39,19 +80,6 @@ describe("MealList", () => {
     expect(names()).toEqual(["Overnight oats"]);
   });
 
-  it("offers to clear a search that matches nothing", () => {
-    renderList();
-    fireEvent.change(screen.getByRole("searchbox"), {
-      target: { value: "xyz" },
-    });
-
-    expect(screen.getByText("No meals match")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Clear search" }));
-
-    expect(screen.getByRole("searchbox")).toHaveValue("");
-    expect(names()).toHaveLength(3);
-  });
-
   it("focuses search on / and moves through the list with the arrows", () => {
     renderList();
     const search = screen.getByRole("searchbox");
@@ -73,7 +101,7 @@ describe("MealList", () => {
   it("clears search on Esc, then leaves it", () => {
     renderList();
     const search = screen.getByRole("searchbox");
-    search.focus();
+    act(() => search.focus());
     fireEvent.change(search, { target: { value: "oats" } });
 
     fireEvent.keyDown(search, { key: "Escape" });
@@ -82,5 +110,211 @@ describe("MealList", () => {
 
     fireEvent.keyDown(search, { key: "Escape" });
     expect(search).not.toHaveFocus();
+  });
+
+  it("invites a question in the field and has a hat to ask the chef", () => {
+    renderList();
+
+    expect(screen.getByRole("searchbox")).toHaveAttribute(
+      "placeholder",
+      "Search or ask the chef…",
+    );
+    expect(
+      screen.getByRole("button", { name: "Ask the chef" }),
+    ).toBeInTheDocument();
+  });
+
+  it("ends the list with a row asking the chef about the typed words", () => {
+    renderList();
+
+    fireEvent.change(screen.getByRole("searchbox"), {
+      target: { value: "oats " },
+    });
+
+    expect(names()).toEqual(["Overnight oats"]);
+    expect(
+      screen.getByRole("button", { name: /Ask the chef: “oats”/ }),
+    ).toBeInTheDocument();
+  });
+
+  it("shows only the ask row when no name matches", () => {
+    renderList();
+
+    fireEvent.change(screen.getByRole("searchbox"), {
+      target: { value: "chcę spaghetti" },
+    });
+
+    expect(names()).toEqual([]);
+    expect(screen.getAllByRole("listitem")).toHaveLength(1);
+    expect(
+      screen.getByRole("button", { name: /Ask the chef: “chcę spaghetti”/ }),
+    ).toBeInTheDocument();
+  });
+
+  it("reaches the ask row with the arrows", () => {
+    renderList();
+    const search = screen.getByRole("searchbox");
+    act(() => search.focus());
+    fireEvent.change(search, { target: { value: "egg" } });
+
+    fireEvent.keyDown(search, { key: "ArrowDown" });
+
+    expect(
+      screen.getByRole("button", { name: /Ask the chef: “egg”/ }),
+    ).toHaveFocus();
+  });
+
+  it("sends the words on Enter and shows only the Meals the chef found, in its order", async () => {
+    chefAnswers(found("something sweet", ["2", "unknown", "1"]));
+    const onChefFound = vi.fn();
+    renderList(onChefFound);
+    const search = screen.getByRole("searchbox");
+    fireEvent.change(search, { target: { value: " something sweet " } });
+
+    fireEvent.keyDown(search, { key: "Enter" });
+
+    expect(askChef).toHaveBeenCalledWith("something sweet");
+    expect(
+      await screen.findByText("“something sweet” · 2 meals"),
+    ).toBeInTheDocument();
+    expect(names()).toEqual(["Overnight oats", "Banana oat pancakes"]);
+    expect(screen.queryByRole("button", { name: /Ask the chef:/ })).toBeNull();
+    expect(onChefFound).toHaveBeenCalledWith([MEALS[1], MEALS[0]]);
+  });
+
+  it("sends the words when the ask row is chosen", async () => {
+    chefAnswers(found("pasta", ["3"]));
+    renderList();
+    fireEvent.change(screen.getByRole("searchbox"), {
+      target: { value: "pasta" },
+    });
+
+    fireEvent.click(
+      screen.getByRole("button", { name: /Ask the chef: “pasta”/ }),
+    );
+
+    expect(await screen.findByText("“pasta” · 1 meal")).toBeInTheDocument();
+    expect(names()).toEqual(["Spaghetti carbonara"]);
+  });
+
+  it("says when the chef found no meals", async () => {
+    chefAnswers(found("sushi", []));
+    renderList();
+    const search = screen.getByRole("searchbox");
+    fireEvent.change(search, { target: { value: "sushi" } });
+
+    fireEvent.keyDown(search, { key: "Enter" });
+
+    expect(await screen.findByText("“sushi” · no meals")).toBeInTheDocument();
+    expect(names()).toEqual([]);
+  });
+
+  it("clears the chef's answer with the ×, with Esc and with new typing", async () => {
+    chefAnswers(found("pasta", ["3"]));
+    renderList();
+    const search = screen.getByRole("searchbox");
+    const askPasta = async () => {
+      fireEvent.change(search, { target: { value: "pasta" } });
+      fireEvent.keyDown(search, { key: "Enter" });
+      await screen.findByText("“pasta” · 1 meal");
+    };
+
+    await askPasta();
+    fireEvent.click(
+      screen.getByRole("button", { name: "Clear the chef’s answer" }),
+    );
+    expect(screen.queryByText("“pasta” · 1 meal")).toBeNull();
+    expect(search).toHaveValue("pasta");
+
+    await askPasta();
+    fireEvent.keyDown(search, { key: "Escape" });
+    expect(screen.queryByText("“pasta” · 1 meal")).toBeNull();
+    expect(search).toHaveValue("pasta");
+
+    await askPasta();
+    fireEvent.change(search, { target: { value: "oats" } });
+    expect(screen.queryByText("“pasta” · 1 meal")).toBeNull();
+    expect(names()).toEqual(["Overnight oats"]);
+  });
+
+  it.each<[string, ChefResult, string]>([
+    [
+      "a request not about food",
+      {
+        kind: "reply",
+        reply: { heard: "weather?", actions: [], message: null },
+      },
+      "“weather?” · I can only search meals for now",
+    ],
+    [
+      "nothing heard",
+      { kind: "reply", reply: { heard: "", actions: [], message: null } },
+      "I didn’t catch that",
+    ],
+    [
+      "the chef resting",
+      { kind: "resting" },
+      "The chef is resting, try again later",
+    ],
+    ["the chef off", { kind: "off" }, "The chef is off today"],
+  ])("leaves the list as it was for %s", async (_, result, line) => {
+    chefAnswers(result);
+    renderList();
+    const search = screen.getByRole("searchbox");
+    fireEvent.change(search, { target: { value: "oats" } });
+
+    fireEvent.keyDown(search, { key: "Enter" });
+
+    expect(await screen.findByText(line)).toBeInTheDocument();
+    expect(names()).toEqual(["Overnight oats"]);
+  });
+
+  it("drops an answer that arrives after new typing", async () => {
+    let answer: (result: ChefResult) => void = () => {};
+    vi.mocked(askChef).mockReturnValue(
+      new Promise((resolve) => (answer = resolve)),
+    );
+    renderList();
+    const search = screen.getByRole("searchbox");
+    fireEvent.change(search, { target: { value: "pasta" } });
+    fireEvent.keyDown(search, { key: "Enter" });
+
+    fireEvent.change(search, { target: { value: "oats" } });
+    answer(found("pasta", ["3"]));
+
+    await waitFor(() => expect(names()).toEqual(["Overnight oats"]));
+    expect(screen.queryByText("“pasta” · 1 meal")).toBeNull();
+  });
+
+  it("says the microphone is off when this browser cannot record", async () => {
+    renderList();
+
+    fireEvent.click(screen.getByRole("button", { name: "Ask the chef" }));
+
+    expect(
+      await screen.findByText("Microphone access is off"),
+    ).toBeInTheDocument();
+    expect(askChef).not.toHaveBeenCalled();
+  });
+
+  it("points at the hat on focus until this browser has asked the chef", async () => {
+    chefAnswers(found("pasta", ["3"]));
+    renderList();
+    const search = screen.getByRole("searchbox");
+
+    fireEvent.focus(search);
+    expect(screen.getByRole("note")).toHaveTextContent(
+      "Tap the hat and tell the chef what you’re in the mood for.",
+    );
+
+    fireEvent.change(search, { target: { value: "pasta" } });
+    expect(screen.queryByRole("note")).toBeNull();
+    fireEvent.keyDown(search, { key: "Enter" });
+    await screen.findByText("“pasta” · 1 meal");
+    fireEvent.change(search, { target: { value: "" } });
+    fireEvent.blur(search);
+    fireEvent.focus(search);
+
+    expect(screen.queryByRole("note")).toBeNull();
   });
 });

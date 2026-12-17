@@ -7,8 +7,8 @@ export const Gutter =
 /** The pot logo and the app's name, in the brand violet. */
 export function Wordmark() {
   return (
-    <h1 className="text-brand flex items-center gap-2 text-base font-medium tracking-tight">
-      <Logo className="size-8" />
+    <h1 className="text-brand flex items-center gap-2.5 text-lg font-medium tracking-tight">
+      <Logo className="size-10" />
       Pinch
     </h1>
   );

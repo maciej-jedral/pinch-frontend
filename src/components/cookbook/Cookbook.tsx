@@ -48,6 +48,15 @@ export default function Cookbook({
     if (openId === null) openedFromList.current = false;
   }, [openId]);
 
+  // From md up the list sits beside the details: at "/" they follow the chef's first find.
+  // Below md the list stays on its own.
+  function showFirstFound(found: MealSummary[]) {
+    const first = found[0];
+    if (openId !== null || first === undefined) return;
+    if (!window.matchMedia("(min-width: 48rem)").matches) return;
+    router.replace(`/meals/${first.id}`, { scroll: false });
+  }
+
   function back() {
     if (openedFromList.current) router.back();
     else router.replace("/", { scroll: false });
@@ -70,6 +79,7 @@ export default function Cookbook({
             onOpen={() => {
               if (openId === null) openedFromList.current = true;
             }}
+            onChefFound={showFirstFound}
           />
         </nav>
 
