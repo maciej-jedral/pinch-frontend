@@ -50,6 +50,13 @@ afterEach(() => {
   vi.mocked(askChef).mockReset();
 });
 
+/** The line above the list: what the chef heard and made of it. */
+const line = () => screen.getByRole("status").textContent;
+
+async function expectLine(text: string) {
+  await waitFor(() => expect(line()).toBe(text));
+}
+
 const names = () =>
   screen.queryAllByRole("link").map((link) => link.textContent);
 
@@ -174,9 +181,7 @@ describe("MealList", () => {
     fireEvent.keyDown(search, { key: "Enter" });
 
     expect(askChef).toHaveBeenCalledWith("something sweet");
-    expect(
-      await screen.findByText("“something sweet” · 2 meals"),
-    ).toBeInTheDocument();
+    await expectLine("“something sweet” · 2 meals");
     expect(names()).toEqual(["Overnight oats", "Banana oat pancakes"]);
     expect(screen.queryByRole("button", { name: /Ask the chef:/ })).toBeNull();
     expect(onChefFound).toHaveBeenCalledWith([MEALS[1], MEALS[0]]);
@@ -193,7 +198,7 @@ describe("MealList", () => {
       screen.getByRole("button", { name: /Ask the chef: “pasta”/ }),
     );
 
-    expect(await screen.findByText("“pasta” · 1 meal")).toBeInTheDocument();
+    await expectLine("“pasta” · 1 meal");
     expect(names()).toEqual(["Spaghetti carbonara"]);
   });
 
@@ -205,7 +210,7 @@ describe("MealList", () => {
 
     fireEvent.keyDown(search, { key: "Enter" });
 
-    expect(await screen.findByText("“sushi” · no meals")).toBeInTheDocument();
+    await expectLine("“sushi” · no meals");
     expect(names()).toEqual([]);
   });
 
@@ -216,24 +221,24 @@ describe("MealList", () => {
     const askPasta = async () => {
       fireEvent.change(search, { target: { value: "pasta" } });
       fireEvent.keyDown(search, { key: "Enter" });
-      await screen.findByText("“pasta” · 1 meal");
+      await expectLine("“pasta” · 1 meal");
     };
 
     await askPasta();
     fireEvent.click(
       screen.getByRole("button", { name: "Clear the chef’s answer" }),
     );
-    expect(screen.queryByText("“pasta” · 1 meal")).toBeNull();
+    expect(line()).toBe("");
     expect(search).toHaveValue("pasta");
 
     await askPasta();
     fireEvent.keyDown(search, { key: "Escape" });
-    expect(screen.queryByText("“pasta” · 1 meal")).toBeNull();
+    expect(line()).toBe("");
     expect(search).toHaveValue("pasta");
 
     await askPasta();
     fireEvent.change(search, { target: { value: "oats" } });
-    expect(screen.queryByText("“pasta” · 1 meal")).toBeNull();
+    expect(line()).toBe("");
     expect(names()).toEqual(["Overnight oats"]);
   });
 
@@ -257,7 +262,7 @@ describe("MealList", () => {
       "The chef is resting, try again later",
     ],
     ["the chef off", { kind: "off" }, "The chef is off today"],
-  ])("leaves the list as it was for %s", async (_, result, line) => {
+  ])("leaves the list as it was for %s", async (_, result, text) => {
     chefAnswers(result);
     renderList();
     const search = screen.getByRole("searchbox");
@@ -265,7 +270,7 @@ describe("MealList", () => {
 
     fireEvent.keyDown(search, { key: "Enter" });
 
-    expect(await screen.findByText(line)).toBeInTheDocument();
+    await expectLine(text);
     expect(names()).toEqual(["Overnight oats"]);
   });
 
@@ -283,7 +288,7 @@ describe("MealList", () => {
     answer(found("pasta", ["3"]));
 
     await waitFor(() => expect(names()).toEqual(["Overnight oats"]));
-    expect(screen.queryByText("“pasta” · 1 meal")).toBeNull();
+    expect(line()).toBe("");
   });
 
   it("says the microphone is off when this browser cannot record", async () => {
@@ -310,7 +315,7 @@ describe("MealList", () => {
     fireEvent.change(search, { target: { value: "pasta" } });
     expect(screen.queryByRole("note")).toBeNull();
     fireEvent.keyDown(search, { key: "Enter" });
-    await screen.findByText("“pasta” · 1 meal");
+    await expectLine("“pasta” · 1 meal");
     fireEvent.change(search, { target: { value: "" } });
     fireEvent.blur(search);
     fireEvent.focus(search);

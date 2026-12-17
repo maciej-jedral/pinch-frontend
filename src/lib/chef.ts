@@ -18,6 +18,9 @@ export type ChefResult =
 /** The API as the browser reaches it, the first browser-side call to it (spec 0005). */
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
+/** Longer than the backend's own limits on its calls to the provider; then the chef counts as off. */
+const TIMEOUT_MS = 45_000;
+
 /** The backend takes 1–200 characters of text. */
 export const MAX_TEXT_LENGTH = 200;
 
@@ -62,6 +65,7 @@ export async function askChef(request: string | Blob): Promise<ChefResult> {
           ? { "Content-Type": "application/json" }
           : undefined,
       body: body(request),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
     });
     if (response.status === 429) return { kind: "resting" };
     if (!response.ok) return { kind: "off" };

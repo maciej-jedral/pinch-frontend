@@ -25,12 +25,8 @@ export function searchMeals(
 type Answer =
   /** The chef searched: only these Meals show, in its order. */
   | { kind: "meals"; heard: string; meals: MealSummary[] }
-  /** Anything else: a short note, the list unchanged. */
-  | { kind: "note"; text: string };
-
-function quoted(heard: string): string {
-  return `“${heard}”`;
-}
+  /** Anything else: a short note, after what was heard if it says, the list unchanged. */
+  | { kind: "note"; heard?: string; text: string };
 
 function countMeals(count: number): string {
   if (count === 0) return "no meals";
@@ -48,10 +44,7 @@ function answerFor(result: ChefResult, meals: MealSummary[]): Answer {
   if (heard === "") return { kind: "note", text: "I didn’t catch that" };
   const search = actions.find((action) => action.type === "searchMeals");
   if (search === undefined) {
-    return {
-      kind: "note",
-      text: `${quoted(heard)} · I can only search meals for now`,
-    };
+    return { kind: "note", heard, text: "I can only search meals for now" };
   }
   const byId = new Map(meals.map((meal) => [meal.id, meal]));
   const found = search.mealIds.flatMap((id) => byId.get(id) ?? []);
@@ -279,10 +272,17 @@ export default function MealList({
           {hat === "listening" && <span className="sr-only">Listening…</span>}
           {answer !== null && (
             <p className="mt-3 flex items-center gap-2 text-sm text-neutral-500">
-              <span className="min-w-0 truncate">
-                {answer.kind === "meals"
-                  ? `${quoted(answer.heard)} · ${countMeals(answer.meals.length)}`
-                  : answer.text}
+              {/* A long request is shortened; what the chef made of it always shows. */}
+              <span className="flex min-w-0 whitespace-pre">
+                {answer.heard !== undefined && (
+                  <span className="min-w-0 truncate">“{answer.heard}”</span>
+                )}
+                <span className="shrink-0">
+                  {answer.heard !== undefined && " · "}
+                  {answer.kind === "meals"
+                    ? countMeals(answer.meals.length)
+                    : answer.text}
+                </span>
               </span>
               <button
                 type="button"

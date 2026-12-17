@@ -39,6 +39,7 @@ describe("askChef", () => {
     expect(init.method).toBe("POST");
     expect(init.headers).toEqual({ "Content-Type": "application/json" });
     expect(init.body).toBe(JSON.stringify({ text: "chcę spaghetti" }));
+    expect(init.signal).toBeInstanceOf(AbortSignal);
   });
 
   it("sends a recording as the audio file of a form", async () => {
@@ -103,6 +104,15 @@ describe("askChef", () => {
 
   it("says the chef is off without a network", async () => {
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("failed")));
+
+    expect(await askChef("pasta")).toEqual({ kind: "off" });
+  });
+
+  it("says the chef is off when it does not answer in time", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockRejectedValue(new DOMException("timed out", "TimeoutError")),
+    );
 
     expect(await askChef("pasta")).toEqual({ kind: "off" });
   });

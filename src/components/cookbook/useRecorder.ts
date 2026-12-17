@@ -89,7 +89,17 @@ export function useRecorder({
     }
 
     const type = recordingType();
-    const recorder = new MediaRecorder(stream, { mimeType: type });
+    let recorder: MediaRecorder;
+    try {
+      recorder = new MediaRecorder(stream, { mimeType: type });
+    } catch {
+      // The browser cannot record this stream after all.
+      release(current);
+      session.current = null;
+      setListening(false);
+      handlers.current.onRefused();
+      return;
+    }
     const chunks: Blob[] = [];
     recorder.ondataavailable = (event) => chunks.push(event.data);
     recorder.onstop = () => {
