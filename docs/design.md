@@ -1,7 +1,8 @@
 # Design guide
 
 > **Living document.** The look is still provisional: it came out of the Meals prototype
-> ([spec 0001](specs/0001-meals-presentation-prototype.md)) and may change, style included. This guide
+> ([spec 0001](specs/0001-meals-presentation-prototype.md)) and the chef's prototype (spec 0005 in the
+> meta repo), and may change, style included. This guide
 > describes how Pinch looks today, not a settled decision; edit it in place whenever the look changes.
 
 The reference screen is the cookbook (`src/components/cookbook/`): a new screen reuses its patterns and
@@ -13,8 +14,8 @@ classes.
 - **Details on demand.** Names first, details on choosing, secondary data (the nutrition breakdown)
   behind a control.
 - **Wording** uses the domain model's terms (`../docs/domain/domain-model.md` in the meta repo), short,
-  with no helper text: "Meals", "Search or ask the chef…", "Serves 2", "Per serving". The chef's hint
-  card is the one sentence of guidance (Lines and marks).
+  with no helper text beyond the chef's first-use hint: "Meals", "Search or ask the chef…", "Serves 2",
+  "Per serving".
 
 ## Colour
 
@@ -30,7 +31,7 @@ classes.
 
 The violet is the logo, the wordmark and the app icons, and otherwise only the chef at work: the hat
 while it listens, the dots in the field, the stroke round the hat while it thinks. Selection and focus
-are never violet.
+are shown in greys and weight.
 
 The colours are CSS variables in `src/app/globals.css`, mapped to Tailwind under `@theme`.
 
@@ -59,9 +60,9 @@ Geist Sans (`font-sans`), two weights: normal and `font-medium`.
 - Focus is shown by an underline or darker text (`focus-visible:underline`), not an outline ring.
 - From `md` up the search field's line is level with the chosen tab's underline; a change to the
   heading's height or the tabs' margin moves one of them.
-- **The one card:** the chef's first-use hint, under the hat with a small arrow pointing up at it
-  (white, `border-neutral-200`, `rounded-lg`, a soft shadow). It floats over the list and goes once
-  this browser has asked the chef. No other cards, boxes, shadows or badges.
+- **Cards:** today there is one, the chef's first-use hint, under the hat with a small arrow pointing
+  up at it (white, `border-neutral-200`, `rounded-lg`, a soft shadow). It floats over the list and goes
+  once this browser has asked the chef. Everything else is lines and text.
 
 ## Icons
 
