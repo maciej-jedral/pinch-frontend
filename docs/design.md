@@ -1,9 +1,11 @@
 # Design guide
 
-How Pinch looks today. The lasting decisions behind it are in
-[ADR 0004](adr/0004-visual-language.md); this guide holds the details and is edited in place when they
-change. The reference screen is the cookbook (`src/components/cookbook/`): a new screen reuses its
-patterns and classes.
+> **Living document.** The look is still provisional: it came out of the Meals prototype
+> ([spec 0001](specs/0001-meals-presentation-prototype.md)) and may change, style included. This guide
+> describes how Pinch looks today, not a settled decision; edit it in place whenever the look changes.
+
+The reference screen is the cookbook (`src/components/cookbook/`): a new screen reuses its patterns and
+classes.
 
 ## Principles
 

@@ -17,7 +17,7 @@ in the meta repo.
   `docker compose exec frontend cat node_modules/next/dist/docs/…`.
 - **Design** — [`docs/design.md`](docs/design.md) is the design guide (colours, type, lines, icons,
   motion, layout), with the cookbook as the reference screen; read it before UI work and update it when
-  the look changes. The lasting decisions behind it: [ADR 0004](docs/adr/0004-visual-language.md).
+  the look changes. The look is still provisional.
 - **App** — `/` is the cookbook.
   `src/app/(cookbook)/layout.tsx` fetches the Meal list and renders `components/cookbook/Cookbook` (list
   column, detail pane, the chosen tab kept across Meals); `(cookbook)/page.tsx` shows the first Meal,
