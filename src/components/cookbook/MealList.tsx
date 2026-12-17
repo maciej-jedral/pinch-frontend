@@ -221,7 +221,7 @@ export default function MealList({
   return (
     <>
       {/* On phones the search stays pinned while the list scrolls under it. */}
-      <div className="bg-background sticky top-0 z-10 -mx-6 px-6 pt-[calc(1rem+env(safe-area-inset-top))] pb-2 sm:-mx-10 sm:px-10 md:static md:mx-0 md:mt-6 md:mb-10 md:p-0">
+      <div className="bg-background sticky top-0 z-10 -mx-6 px-6 pt-[calc(1rem+env(safe-area-inset-top))] pb-2 sm:-mx-10 sm:px-10 md:static md:mx-0 md:mt-3 md:mb-10 md:p-0">
         <div className="relative">
           <input
             ref={searchRef}
