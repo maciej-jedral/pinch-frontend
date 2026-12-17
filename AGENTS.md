@@ -15,6 +15,15 @@ in the meta repo.
 
 - **Read the Next 16 docs before writing Next code** (see the block above):
   `docker compose exec frontend cat node_modules/next/dist/docs/…`.
+- **App** — `/` is the cookbook ([ADR 0004](docs/adr/0004-visual-language.md) for the look; light only).
+  `src/app/(cookbook)/layout.tsx` fetches the Meal list and renders `components/cookbook/Cookbook` (list
+  column, detail pane, the chosen tab kept across Meals); `(cookbook)/page.tsx` shows the first Meal,
+  `(cookbook)/meals/[id]/page.tsx` the chosen one, rendered on first visit (`generateStaticParams` → `[]`).
+  `src/lib/meals.ts` fetches server side with `revalidate: 3600`; a `404` is `notFound()`, any other
+  failure throws and is never cached, so the last good page keeps being served. With no good page, the root
+  `src/app/error.tsx` shows "Meals are unavailable right now". A Vercel build that can't reach the backend
+  fails. Formatting lives in `src/lib/format.ts`; the backend does all calculation. Icons, `apple-icon` and
+  `manifest.ts` sit at the app root.
 - **Tooling** (inside the container): `npm test` (Vitest), `npm run lint`, `npm run typecheck`,
   `npm run format`.
 - **Hosting** — Vercel Hobby via the GitHub integration (push to `main` → prod, PR → preview), functions
