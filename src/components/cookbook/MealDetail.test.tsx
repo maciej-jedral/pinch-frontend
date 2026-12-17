@@ -39,7 +39,7 @@ describe("MealDetail", () => {
     expect(
       screen.getByRole("heading", { name: "Spaghetti carbonara" }),
     ).toBeInTheDocument();
-    expect(screen.getByTitle("Serves 2")).toHaveTextContent("2");
+    expect(within(panel()).getByText("Serves 2")).toBeInTheDocument();
     expect(tab("Ingredients")).toHaveAttribute("aria-selected", "true");
     expect(within(panel()).getByText("3 egg")).toBeInTheDocument();
     expect(within(panel()).getByText("200 g")).toBeInTheDocument();
