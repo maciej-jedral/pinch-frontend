@@ -48,6 +48,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.mocked(askChef).mockReset();
+  vi.unstubAllGlobals();
 });
 
 /** The line above the list: what the chef heard and made of it. */
@@ -300,6 +301,32 @@ describe("MealList", () => {
       await screen.findByText("Microphone access is off"),
     ).toBeInTheDocument();
     expect(askChef).not.toHaveBeenCalled();
+  });
+
+  it("lets the microphone go when the browser cannot record it after all", async () => {
+    const stop = vi.fn();
+    const stream = { getTracks: () => [{ stop }] };
+    vi.stubGlobal("navigator", {
+      ...navigator,
+      mediaDevices: { getUserMedia: vi.fn().mockResolvedValue(stream) },
+    });
+    vi.stubGlobal(
+      "MediaRecorder",
+      Object.assign(
+        vi.fn(function () {
+          throw new DOMException("No audio format", "NotSupportedError");
+        }),
+        { isTypeSupported: () => false },
+      ),
+    );
+    renderList();
+    const hat = screen.getByRole("button", { name: "Ask the chef" });
+
+    fireEvent.click(hat);
+
+    await expectLine("Microphone access is off");
+    expect(stop).toHaveBeenCalled();
+    expect(hat).toHaveAttribute("aria-pressed", "false");
   });
 
   it("points at the hat on focus until this browser has asked the chef", async () => {
