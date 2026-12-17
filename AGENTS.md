@@ -24,6 +24,16 @@ in the meta repo.
   `src/app/error.tsx` shows "Meals are unavailable right now". A Vercel build that can't reach the backend
   fails. Formatting lives in `src/lib/format.ts`; the backend does all calculation. Icons, `apple-icon` and
   `manifest.ts` sit at the app root.
+- **The chef** ([spec 0005](../docs/specs/0005-ask-the-chef.md)) — the one browser-side API call:
+  `src/lib/chef.ts` posts typed words (JSON) or a recording (multipart `audio`) to
+  `${NEXT_PUBLIC_API_URL}/api/chef` (default `http://localhost:8000`; on Vercel `https://api.pinchapp.fyi`
+  for Production and Preview, inlined at build time, so a change needs a Redeploy) and returns `reply`,
+  `resting` (429) or `off` (anything else, no network, 45 s timeout); unknown Action types are dropped.
+  `MealList` holds the hat (`ChefHat`), the hint card (`localStorage` `pinch.chefAsked`), the "Ask the
+  chef" row and the reply line; the chef's result lives in page state only. `useRecorder` records WebM or
+  MP4 (Safari), 15 s at most, and gives an `AnalyserNode` that `VoiceDots` reads. While listening, a click
+  outside the hat (not a touch) sends and is swallowed; Esc cancels. From md up at `/`, `Cookbook` moves to
+  the chef's first find with `router.replace`. Tests mock `askChef`; recording is checked by hand.
 - **Tooling** (inside the container): `npm test` (Vitest), `npm run lint`, `npm run typecheck`,
   `npm run format`.
 - **Hosting** — Vercel Hobby via the GitHub integration (push to `main` → prod, PR → preview), functions

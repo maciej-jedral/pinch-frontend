@@ -24,7 +24,7 @@ button {
   cursor: pointer;
 }
 
-/* The only motion: a very short fade when a Meal or a tab appears. */
+/* Motion is rare: a very short fade when a Meal or a tab appears, and the chef's hat and dots. */
 .fade-in {
   animation: fade-in 120ms ease-out both;
 }
@@ -35,8 +35,46 @@ button {
   }
 }
 
+/* While the chef listens, dots in the search field; without a voice level, a slow wave. */
+.voice-wave {
+  animation: voice-wave 1.1s ease-in-out infinite;
+}
+
+@keyframes voice-wave {
+  0%,
+  70%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.45;
+  }
+  35% {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
+}
+
+/* While the chef thinks, a short stroke travels round the hat. */
+.hat-trace {
+  stroke-dasharray: 18 82;
+  animation: hat-trace 2.4s linear infinite;
+}
+
+@keyframes hat-trace {
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+
+/* Reduced motion: no fade, the dots stand still and the hat only changes colour. */
 @media (prefers-reduced-motion: reduce) {
-  .fade-in {
+  .fade-in,
+  .voice-wave {
     animation: none;
+  }
+  .voice-level {
+    transform: none !important;
+  }
+  .hat-trace {
+    display: none;
   }
 }

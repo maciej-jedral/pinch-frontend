@@ -4,7 +4,6 @@ import { formatQuantity } from "@/lib/format";
 import type { Meal } from "@/lib/meals";
 import { TABS, useCookbook } from "./Cookbook";
 import NutritionTable from "./NutritionTable";
-import PlateIcon from "./PlateIcon";
 
 /**
  * The Meal's name and yield, then one section at a time behind text tabs. The chosen tab lives in the
@@ -34,21 +33,11 @@ export default function MealDetail({
             Meals
           </button>
         )}
-        <header className="flex flex-wrap items-center gap-x-5 gap-y-1">
-          <h2 className="text-2xl leading-snug font-medium tracking-tight text-balance md:text-3xl">
-            {meal.name}
-          </h2>
-          <p
-            title={`Serves ${meal.yield}`}
-            className="flex shrink-0 items-center gap-1.5 text-base text-neutral-500 tabular-nums"
-          >
-            <PlateIcon className="size-6" />
-            <span className="sr-only">Serves</span>
-            {meal.yield}
-          </p>
-        </header>
+        <h2 className="text-2xl leading-snug font-medium tracking-tight text-balance">
+          {meal.name}
+        </h2>
 
-        <div role="tablist" className="mt-6 flex gap-6 text-sm">
+        <div role="tablist" className="mt-6 flex gap-6 text-sm md:mt-8">
           {TABS.map((name) => (
             <button
               key={name}
@@ -74,16 +63,21 @@ export default function MealDetail({
         className="fade-in mt-6"
       >
         {tab === "Ingredients" && (
-          <ul className="max-w-md space-y-1.5 text-base">
-            {meal.ingredients.map((ingredient, i) => (
-              <li key={i} className="flex justify-between gap-6">
-                <span>{ingredient.food}</span>
-                <span className="text-right text-neutral-500 tabular-nums">
-                  {formatQuantity(ingredient.amount, ingredient.unit)}
-                </span>
-              </li>
-            ))}
-          </ul>
+          <>
+            <ul className="max-w-md space-y-1.5 text-base">
+              {meal.ingredients.map((ingredient, i) => (
+                <li key={i} className="flex justify-between gap-6">
+                  <span>{ingredient.food}</span>
+                  <span className="text-right text-neutral-500 tabular-nums">
+                    {formatQuantity(ingredient.amount, ingredient.unit)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-6 text-sm text-neutral-500 tabular-nums">
+              Serves {meal.yield}
+            </p>
+          </>
         )}
 
         {tab === "Preparation" && (
