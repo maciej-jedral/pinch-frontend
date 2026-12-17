@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Light only: see docs/adr/0004-visual-language.md. */
+/* Light only for now: see docs/design.md. */
 :root {
   --background: #fafaf9;
   --foreground: #111;
