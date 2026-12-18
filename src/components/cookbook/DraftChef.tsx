@@ -209,7 +209,11 @@ export default function DraftChef({
         <p className="min-w-0 flex-1">
           {said === null && text.trim() !== "" && !busy ? (
             // Enter sends too; this is the way for a pasted recipe and for touch.
-            <button type="button" onClick={send} className={quiet}>
+            <button
+              type="button"
+              onClick={send}
+              className="mt-1 rounded-md border border-neutral-300 px-3 py-1 text-sm font-medium text-neutral-900 transition-colors hover:border-neutral-900 focus-visible:border-neutral-900 focus-visible:outline-none"
+            >
               {blank ? "Fill the form" : "Send"}
             </button>
           ) : (
