@@ -93,6 +93,17 @@ describe("MealForm", () => {
     expect(mealAdded).toHaveBeenCalled();
   });
 
+  it("shows the new Meal even when refreshing the list fails", async () => {
+    vi.mocked(addMeal).mockResolvedValue({ kind: "added", id: "new-id" });
+    vi.mocked(mealAdded).mockRejectedValue(new Error("network"));
+    renderForm();
+    fillScrambledEggs();
+
+    save();
+
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/meals/new-id"));
+  });
+
   it.each([
     ["Name", "", "Give the meal a name of up to 120 characters."],
     ["Servings", "0", "A whole number from 1 to 100."],

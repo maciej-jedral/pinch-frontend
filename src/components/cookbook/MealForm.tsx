@@ -187,7 +187,11 @@ export default function MealForm({ foods }: { foods: Food[] }) {
     setSaving(true);
     const result = await addMeal(meal);
     if (result.kind === "added") {
-      await mealAdded();
+      try {
+        await mealAdded();
+      } catch {
+        // The Meal is saved; the list catches up within the hour.
+      }
       router.push(`/meals/${result.id}`);
       return;
     }
