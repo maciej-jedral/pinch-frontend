@@ -31,6 +31,14 @@ export default function MealChef({ mealId }: { mealId: string }) {
   const hatRef = useRef<HTMLButtonElement>(null);
   // Counts requests, so an answer that arrives after the Conversation was cleared is dropped.
   const latest = useRef(0);
+  // Left the Meal while the chef was thinking: keep the answer, but don't say it on another page.
+  const gone = useRef(false);
+  useEffect(() => {
+    gone.current = false;
+    return () => {
+      gone.current = true;
+    };
+  }, []);
 
   async function ask(audio: Blob) {
     const id = ++latest.current;
@@ -40,6 +48,19 @@ export default function MealChef({ mealId }: { mealId: string }) {
       history: conversation.exchanges,
     });
     if (id !== latest.current) return;
+    if (gone.current) {
+      if (
+        result.kind === "reply" &&
+        result.reply.heard !== "" &&
+        result.reply.message !== null
+      ) {
+        conversation.add({
+          heard: result.reply.heard,
+          message: result.reply.message,
+        });
+      }
+      return;
+    }
     setThinking(false);
     if (result.kind === "resting") {
       setNote("The chef is resting, try again later");

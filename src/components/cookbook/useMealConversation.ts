@@ -9,6 +9,8 @@ export const CONVERSATION_TTL_MS = 12 * 60 * 60 * 1000;
 type Stored = { exchanges: Exchange[]; at: number };
 
 const listeners = new Set<() => void>();
+/** Where Conversations go when this browser blocks storage (e.g. private mode): gone on reload. */
+const memory = new Map<string, string>();
 const NONE: Exchange[] = [];
 
 function keyFor(mealId: string): string {
@@ -18,7 +20,7 @@ function keyFor(mealId: string): string {
 /** The stored Conversation as text (stable for the store's comparison), or null when none or expired. */
 function snapshot(mealId: string): string | null {
   try {
-    const raw = localStorage.getItem(keyFor(mealId));
+    const raw = stored(keyFor(mealId));
     if (raw === null) return null;
     const { at } = JSON.parse(raw) as Partial<Stored>;
     if (typeof at !== "number" || Date.now() - at > CONVERSATION_TTL_MS) {
@@ -28,6 +30,16 @@ function snapshot(mealId: string): string | null {
   } catch {
     return null;
   }
+}
+
+function stored(key: string): string | null {
+  let raw: string | null = null;
+  try {
+    raw = localStorage.getItem(key);
+  } catch {
+    // Storage blocked: only memory.
+  }
+  return raw ?? memory.get(key) ?? null;
 }
 
 function parse(raw: string | null): Exchange[] {
@@ -46,14 +58,16 @@ function parse(raw: string | null): Exchange[] {
 }
 
 function write(mealId: string, exchanges: Exchange[] | null) {
+  const key = keyFor(mealId);
+  const value: Stored | null =
+    exchanges === null ? null : { exchanges, at: Date.now() };
+  memory.delete(key);
   try {
-    if (exchanges === null) localStorage.removeItem(keyFor(mealId));
-    else {
-      const stored: Stored = { exchanges, at: Date.now() };
-      localStorage.setItem(keyFor(mealId), JSON.stringify(stored));
-    }
+    if (value === null) localStorage.removeItem(key);
+    else localStorage.setItem(key, JSON.stringify(value));
   } catch {
-    // Storage blocked: the Conversation lasts only while it is on screen.
+    // Storage blocked: keep it in memory, so it lasts until the page reloads.
+    if (value !== null) memory.set(key, JSON.stringify(value));
   }
   listeners.forEach((listener) => listener());
 }

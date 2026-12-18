@@ -75,4 +75,21 @@ describe("useMealConversation", () => {
     expect(result.current.exchanges).toEqual([]);
     expect(localStorage.getItem("pinch.chef.meal.3")).toBeNull();
   });
+
+  it("keeps the Conversation in memory when this browser blocks storage", () => {
+    const setItem = vi
+      .spyOn(Storage.prototype, "setItem")
+      .mockImplementation(() => {
+        throw new DOMException("Blocked", "QuotaExceededError");
+      });
+    const { result } = renderHook(() => useMealConversation("7"));
+
+    act(() => result.current.add(eggs));
+    act(() => result.current.add(pasta));
+
+    expect(result.current.exchanges).toEqual([eggs, pasta]);
+    act(() => result.current.clear());
+    expect(result.current.exchanges).toEqual([]);
+    setItem.mockRestore();
+  });
 });

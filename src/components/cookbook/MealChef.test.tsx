@@ -222,4 +222,34 @@ describe("MealChef", () => {
     expect(hat()).toHaveAttribute("aria-pressed", "false");
     expect(askChef).not.toHaveBeenCalled();
   });
+
+  it("keeps an answer that arrives after leaving the Meal, without saying it", async () => {
+    let answer: (result: ChefResult) => void = () => {};
+    vi.mocked(askChef).mockReturnValueOnce(
+      new Promise((resolve) => {
+        answer = resolve;
+      }),
+    );
+    const { unmount } = render(<MealChef mealId="3" />);
+    await speakToTheChef();
+    speech.speak.mockClear();
+
+    unmount();
+    await act(async () => {
+      answer({
+        kind: "reply",
+        reply: {
+          heard: "how long?",
+          actions: [],
+          message: "Ten minutes.",
+          language: "en",
+        },
+      });
+    });
+
+    expect(speech.speak).not.toHaveBeenCalled();
+    expect(
+      JSON.parse(localStorage.getItem("pinch.chef.meal.3") ?? "{}").exchanges,
+    ).toEqual([{ heard: "how long?", message: "Ten minutes." }]);
+  });
 });

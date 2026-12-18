@@ -39,7 +39,7 @@ in the meta repo.
   cancels). `askChef(audio, { mealId, history })` sends the last 20 Exchanges; the backend picks how many
   the chef sees. The answer shows and `useSpeech` reads it with the browser's `speechSynthesis` (a voice
   for the reply's `language`; none → text only; `prime()` on the tap unlocks speech on iPhones; stops on
-  unmount). Only the latest Exchange shows, *Earlier (N)* the rest. `useMealConversation` keeps it per
+  unmount). Only the latest Exchange shows, _Earlier (N)_ the rest. `useMealConversation` keeps it per
   Meal in `localStorage` (`pinch.chef.meal.<id>`, dropped 12 h after the last Exchange; × clears).
   `CrossIcon` is the shared ×.
 - **Tooling** (inside the container): `npm test` (Vitest), `npm run lint`, `npm run typecheck`,
