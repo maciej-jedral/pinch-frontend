@@ -4,7 +4,7 @@ import { useState } from "react";
 import { formatAmountPerServing, formatNutrient } from "@/lib/format";
 import type { Meal } from "@/lib/meals";
 
-const heading = "text-sm text-neutral-500";
+const heading = "text-sm font-normal text-neutral-500";
 // The two left columns stay put while breakdown columns scroll under them.
 const pinned = "sticky bg-background";
 
