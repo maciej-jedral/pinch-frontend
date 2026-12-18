@@ -363,6 +363,6 @@ describe("MealList", () => {
   it("has no welcome while a Meal is open", () => {
     renderList();
 
-    expect(screen.queryByText("Not sure what to cook?")).toBeNull();
+    expect(screen.queryByText(/Not sure what to cook\?/)).toBeNull();
   });
 });
