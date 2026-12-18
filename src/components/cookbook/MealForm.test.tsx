@@ -4,7 +4,7 @@ import type { Food } from "@/lib/foods";
 import { addMeal } from "@/lib/meals";
 import { mealAdded } from "@/lib/revalidate";
 import { CookbookContext } from "./Cookbook";
-import MealForm, { parseAmount } from "./MealForm";
+import MealForm, { amountTyped, parseAmount } from "./MealForm";
 
 const push = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
@@ -107,7 +107,7 @@ describe("MealForm", () => {
   it.each([
     ["Name", "", "Give the meal a name of up to 120 characters."],
     ["Servings", "0", "A whole number from 1 to 100."],
-    ["Servings", "2.5", "A whole number from 1 to 100."],
+    ["Servings", "101", "A whole number from 1 to 100."],
     ["Ingredient 2: quantity", "0", "An amount above 0, up to 100000."],
     ["Ingredient 2: quantity", "lots", "An amount above 0, up to 100000."],
     ["Step 1", "  ", "Write the step, or remove it."],
@@ -140,6 +140,26 @@ describe("MealForm", () => {
     expect(
       screen.getByRole("combobox", { name: "Ingredient 2" }),
     ).toHaveAccessibleDescription("Pick a food.");
+
+    fireEvent.click(screen.getByRole("option", { name: "Butter" }));
+
+    expect(screen.queryByText("Pick a food.")).toBeNull();
+    expect(
+      screen.getByRole("combobox", { name: "Ingredient 2" }),
+    ).not.toHaveAttribute("aria-describedby");
+  });
+
+  it("takes a message away once its field is fixed", () => {
+    renderForm();
+    fillScrambledEggs();
+    type("Name", "");
+
+    save();
+    expect(screen.getByRole("textbox", { name: "Name" })).toBeInvalid();
+
+    type("Name", "Scrambled eggs");
+    expect(screen.getByRole("textbox", { name: "Name" })).toBeValid();
+    expect(screen.queryByText(/Give the meal a name/)).toBeNull();
   });
 
   it("asks for at least one ingredient and one step", () => {
@@ -190,6 +210,38 @@ describe("MealForm", () => {
     },
   );
 
+  it("takes only numbers in a quantity and in servings", () => {
+    renderForm();
+    type("Ingredient 1: quantity", "2 eggs");
+    type("Servings", "4x");
+
+    expect(
+      screen.getByRole("textbox", { name: "Ingredient 1: quantity" }),
+    ).toHaveValue("2");
+    expect(screen.getByRole("textbox", { name: "Servings" })).toHaveValue("4");
+  });
+
+  it("counts servings up and down with − and +, from 1 to 100", () => {
+    renderForm();
+    const servings = screen.getByRole("textbox", { name: "Servings" });
+    const fewer = screen.getByRole("button", { name: "Fewer servings" });
+    const more = screen.getByRole("button", { name: "More servings" });
+
+    expect(fewer).toBeDisabled();
+    fireEvent.click(more);
+    expect(servings).toHaveValue("1");
+    fireEvent.click(more);
+    expect(servings).toHaveValue("2");
+    fireEvent.click(fewer);
+    expect(servings).toHaveValue("1");
+    expect(fewer).toBeDisabled();
+
+    type("Servings", "100");
+    expect(more).toBeDisabled();
+    fireEvent.click(fewer);
+    expect(servings).toHaveValue("99");
+  });
+
   it("numbers steps, adds and removes them", () => {
     renderForm();
 
@@ -201,6 +253,19 @@ describe("MealForm", () => {
     expect(screen.getByRole("textbox", { name: "Step 1" })).toHaveValue(
       "Serve.",
     );
+  });
+});
+
+describe("amountTyped", () => {
+  it.each([
+    ["12", "12"],
+    ["1,5", "1,5"],
+    ["2 eggs", "2"],
+    ["1.5.2", "1.52"],
+    ["abc", ""],
+    ["-3", "3"],
+  ])("keeps %j as %j", (typed, kept) => {
+    expect(amountTyped(typed)).toBe(kept);
   });
 });
 

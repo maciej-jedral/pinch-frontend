@@ -34,7 +34,7 @@ export default function MealDetail({
             Meals
           </button>
         )}
-        <h2 className="text-2xl leading-snug font-medium tracking-tight text-balance">
+        <h2 className="text-2xl leading-snug font-medium tracking-tight text-balance md:flex md:min-h-10 md:items-center">
           {meal.name}
         </h2>
 

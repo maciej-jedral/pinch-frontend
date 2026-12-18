@@ -86,8 +86,19 @@ describe("addFood", () => {
     await expect(addFood("my keyboard")).resolves.toEqual({ kind: "notFood" });
   });
 
+  it("passes on the backend's sentence when a limit is reached", async () => {
+    respond(429, {
+      error: "You have added enough new foods for today. Try again tomorrow.",
+    });
+
+    await expect(addFood("fennel")).resolves.toEqual({
+      kind: "limited",
+      message: "You have added enough new foods for today. Try again tomorrow.",
+    });
+  });
+
   it.each([
-    [429, { error: "…" }],
+    [429, {}],
     [503, { error: "The chef is unavailable." }],
     [422, { error: "A food name has 1 to 80 characters." }],
     [200, { name: "half a food" }],

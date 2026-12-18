@@ -12,6 +12,7 @@ type Status =
   | { kind: "weighing" }
   | { kind: "estimated"; per100: Per100; unit: string }
   | { kind: "notFood" }
+  | { kind: "limited"; message: string }
   | { kind: "off" };
 
 type Option = { kind: "food"; food: Food } | { kind: "new"; name: string };
@@ -59,6 +60,7 @@ export default function FoodPicker({
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const [status, setStatus] = useState<Status>({ kind: "idle" });
+  const [details, setDetails] = useState(false);
 
   const typed = text.trim();
   const exact = foods.some(
@@ -83,9 +85,10 @@ export default function FoodPicker({
       return;
     }
     setStatus({ kind: "weighing" });
+    setDetails(false);
     const result = await addFood(option.name);
     if (result.kind !== "food") {
-      setStatus({ kind: result.kind });
+      setStatus(result);
       return;
     }
     if (!foods.some((each) => each.id === result.food.id)) {
@@ -129,10 +132,10 @@ export default function FoodPicker({
       ? "The chef is weighing it…"
       : status.kind === "notFood"
         ? "The chef doesn’t think that’s a food."
-        : status.kind === "off"
-          ? "The chef is off — pick a food from the list."
-          : status.kind === "estimated"
-            ? `${per100Line(status.per100, status.unit)} · estimated by the chef`
+        : status.kind === "limited"
+          ? status.message
+          : status.kind === "off"
+            ? "The chef is off — pick a food from the list."
             : null;
 
   return (
@@ -194,6 +197,29 @@ export default function FoodPicker({
         <p role="status" className="mt-1 text-sm text-neutral-500">
           {note}
         </p>
+      )}
+      {status.kind === "estimated" && (
+        <>
+          <p role="status" className="text-added mt-1 text-sm">
+            New food added, nutrition estimated{" "}
+            <button
+              type="button"
+              aria-expanded={details}
+              aria-controls={`${id}-per100`}
+              onClick={() => setDetails((shown) => !shown)}
+              className="whitespace-nowrap text-neutral-500 underline decoration-neutral-300 underline-offset-4 hover:text-neutral-900 focus-visible:text-neutral-900 focus-visible:outline-none"
+            >
+              {details ? "Hide" : "Details"}
+            </button>
+          </p>
+          <p
+            id={`${id}-per100`}
+            hidden={!details}
+            className="mt-0.5 text-sm text-neutral-500"
+          >
+            {per100Line(status.per100, status.unit)} · estimated by the chef
+          </p>
+        </>
       )}
     </div>
   );

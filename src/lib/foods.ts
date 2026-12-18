@@ -25,7 +25,9 @@ export type AddFoodResult =
   | { kind: "food"; food: Food; per100: Per100; created: boolean }
   /** The chef doesn't think the name is a food (422). */
   | { kind: "notFood" }
-  /** No chef: no key, a failure, a limit (429/503), or no network. */
+  /** A limit (429), ours or Groq's: the backend's sentence says which. */
+  | { kind: "limited"; message: string }
+  /** No chef: no key, a failure (503), or no network. */
   | { kind: "off" };
 
 /** The backend takes Food names of 1–80 characters. */
@@ -74,6 +76,12 @@ export async function addFood(name: string): Promise<AddFoodResult> {
     if (response.status === 422) {
       const error = (json as { error?: unknown } | null)?.error;
       return error === "notFood" ? { kind: "notFood" } : { kind: "off" };
+    }
+    if (response.status === 429) {
+      const error = (json as { error?: unknown } | null)?.error;
+      return typeof error === "string" && error.trim() !== ""
+        ? { kind: "limited", message: error }
+        : { kind: "off" };
     }
     if (response.status !== 200 && response.status !== 201) {
       return { kind: "off" };

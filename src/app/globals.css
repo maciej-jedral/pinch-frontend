@@ -5,12 +5,16 @@
   --background: #fafaf9;
   --foreground: #111;
   --brand: #6b4fbb;
+  --problem: #a3472f;
+  --added: #3f7652;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-brand: var(--brand);
+  --color-problem: var(--problem);
+  --color-added: var(--added);
   --font-sans: var(--font-geist-sans);
 }
 

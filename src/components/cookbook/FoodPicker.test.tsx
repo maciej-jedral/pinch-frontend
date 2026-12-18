@@ -126,8 +126,16 @@ describe("FoodPicker", () => {
     expect(onAdded).toHaveBeenCalledWith(GARLIC);
     expect(onPick).toHaveBeenLastCalledWith(GARLIC);
     expect(screen.getByRole("status")).toHaveTextContent(
-      "Per 100 g: 149 kcal, protein 6.4 g, carbohydrate 33.0 g, sugar 1.0 g, fat 0.5 g, fibre 2.1 g · estimated by the chef",
+      "New food added, nutrition estimated",
     );
+    const per100 =
+      "Per 100 g: 149 kcal, protein 6.4 g, carbohydrate 33.0 g, sugar 1.0 g, fat 0.5 g, fibre 2.1 g · estimated by the chef";
+    expect(screen.getByText(per100)).not.toBeVisible();
+
+    fireEvent.click(screen.getByRole("button", { name: "Details" }));
+    expect(screen.getByText(per100)).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Hide" }));
+    expect(screen.getByText(per100)).not.toBeVisible();
   });
 
   it("simply picks a Food the chef found in the catalog", async () => {
@@ -164,6 +172,25 @@ describe("FoodPicker", () => {
       expect(screen.getByRole("status")).toHaveTextContent(text),
     );
     expect(field()).toHaveValue("my keyboard");
+    expect(onPick).not.toHaveBeenCalled();
+  });
+
+  it("passes on the backend's sentence when a limit is reached", async () => {
+    vi.mocked(addFood).mockResolvedValue({
+      kind: "limited",
+      message: "You have added enough new foods for today. Try again tomorrow.",
+    });
+    const onPick = vi.fn();
+    render(<Picker onPick={onPick} />);
+
+    type("fennel");
+    fireEvent.keyDown(field(), { key: "Enter" });
+
+    await waitFor(() =>
+      expect(screen.getByRole("status")).toHaveTextContent(
+        "You have added enough new foods for today. Try again tomorrow.",
+      ),
+    );
     expect(onPick).not.toHaveBeenCalled();
   });
 });

@@ -51,12 +51,12 @@ in the meta repo.
   loads the catalog server side (`listFoods`, never cached) and renders `MealForm` in the detail pane
   (`Cookbook` treats `/meals/new` like an open Meal: full screen on phones). The way in: the third line
   of `ChefWelcome` and the last row of the full `MealList`. Browser side, so the backend's per-IP limits
-  see the visitor: `addFood` (`src/lib/foods.ts`: `food` with `created`, `notFood`, `off`) and
+  see the visitor: `addFood` (`src/lib/foods.ts`: `food` with `created`, `notFood`, `limited` with the backend's 429 sentence, `off`) and
   `addMeal` (`src/lib/meals.ts`: `added`, `invalid` with the backend's message, `tooMany`, `failed`).
   `MealForm` checks `MEAL_LIMITS` first and puts one message under the first broken field; failures
   keep the input. After saving, the server action `mealAdded` (`src/lib/revalidate.ts`) expires the
   `meals` tag with `updateTag`, then the router opens the new Meal. `FoodPicker` is an ARIA combobox
-  over the catalog whose last option asks the chef for a new Food (its estimate shows read-only).
+  over the catalog whose last option asks the chef for a new Food (a new Food shows a green line, its estimate read-only behind _Details_).
   `SortableList` reorders Ingredients and steps: dnd-kit's mouse and touch sensors by the ⋮⋮ handle; the
   keyboard (Space, ↑/↓, Space or Esc) is handled on the handle itself, with an `aria-live` line.
 - **Tooling** (inside the container): `npm test` (Vitest), `npm run lint`, `npm run typecheck`,

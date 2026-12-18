@@ -16,7 +16,7 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 
 type Keyed = { key: string };
 
@@ -40,6 +40,8 @@ export default function SortableList<T extends Keyed>({
   children: (item: T, index: number, handle: ReactNode) => ReactNode;
   className?: string;
 }) {
+  /** dnd-kit's own counter differs between server and browser; React's id does not. */
+  const dndId = useId();
   const sensors = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 4 } }),
     useSensor(TouchSensor, { activationConstraint: { distance: 4 } }),
@@ -104,6 +106,7 @@ export default function SortableList<T extends Keyed>({
 
   return (
     <DndContext
+      id={dndId}
       sensors={sensors}
       collisionDetection={closestCenter}
       onDragEnd={onDragEnd}

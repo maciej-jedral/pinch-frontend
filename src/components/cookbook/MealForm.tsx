@@ -22,15 +22,16 @@ type StepRow = { key: string; text: string };
 /** The first rule the form breaks: which field, and what to say next to it. */
 type Problem = { field: string; message: string };
 
+/** Rows added in the browser count up; the first rows have fixed keys, so the server's HTML matches. */
 let nextKey = 0;
 const newKey = () => `row-${++nextKey}`;
-const emptyIngredient = (): IngredientRow => ({
-  key: newKey(),
+const emptyIngredient = (key = newKey()): IngredientRow => ({
+  key,
   food: null,
   amount: "",
   measureId: null,
 });
-const emptyStep = (): StepRow => ({ key: newKey(), text: "" });
+const emptyStep = (key = newKey()): StepRow => ({ key, text: "" });
 
 function move<T>(list: T[], from: number, to: number): T[] {
   const next = [...list];
@@ -43,6 +44,15 @@ function move<T>(list: T[], from: number, to: number): T[] {
 export function parseAmount(text: string): number {
   const normalised = text.trim().replace(",", ".");
   return /^\d+(\.\d+)?$|^\.\d+$/.test(normalised) ? Number(normalised) : NaN;
+}
+
+/** What typing leaves in a quantity: digits and one decimal point or comma. */
+export function amountTyped(text: string): string {
+  const kept = text.replace(/[^\d.,]/g, "");
+  const point = kept.search(/[.,]/);
+  return point === -1
+    ? kept
+    : kept.slice(0, point + 1) + kept.slice(point + 1).replace(/[.,]/g, "");
 }
 
 /** The R4 rules, in the order the fields appear; null when the Meal can be sent. */
@@ -117,9 +127,11 @@ export function firstProblem(
 
 const label = "mb-1 block text-sm text-neutral-500";
 const line =
-  "border-b border-neutral-300 bg-transparent py-2 text-base outline-none placeholder:text-neutral-400 focus:border-neutral-900";
+  "border-b border-neutral-300 bg-transparent py-2 text-base outline-none placeholder:text-neutral-400 focus:border-neutral-900 aria-invalid:border-problem";
 const quiet =
   "text-sm text-neutral-500 hover:text-neutral-900 focus-visible:text-neutral-900 focus-visible:outline-none";
+const step =
+  "h-9 shrink-0 text-lg text-neutral-500 hover:text-neutral-900 focus-visible:text-neutral-900 focus-visible:outline-none disabled:text-neutral-300";
 const remove =
   "shrink-0 p-1 text-neutral-400 hover:text-neutral-900 focus-visible:text-neutral-900 focus-visible:outline-none";
 
@@ -134,11 +146,23 @@ export default function MealForm({ foods }: { foods: Food[] }) {
   const [catalog, setCatalog] = useState(foods);
   const [name, setName] = useState("");
   const [servings, setServings] = useState("");
+  /** What − and + count from: a typed whole number, otherwise nothing yet. */
+  const servingCount = /^\d+$/.test(servings.trim())
+    ? Number(servings.trim())
+    : 0;
   const [ingredients, setIngredients] = useState<IngredientRow[]>(() => [
-    emptyIngredient(),
+    emptyIngredient("first-ingredient"),
   ]);
-  const [steps, setSteps] = useState<StepRow[]>(() => [emptyStep()]);
-  const [problem, setProblem] = useState<Problem | null>(null);
+  const [steps, setSteps] = useState<StepRow[]>(() => [
+    emptyStep("first-step"),
+  ]);
+  /** The problem the last Save found; it shows only while that field still breaks its rule. */
+  const [savedProblem, setProblem] = useState<Problem | null>(null);
+  const current =
+    savedProblem === null
+      ? null
+      : firstProblem(name, servings, ingredients, steps);
+  const problem = current?.field === savedProblem?.field ? current : null;
   const [failure, setFailure] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
@@ -208,7 +232,7 @@ export default function MealForm({ foods }: { foods: Food[] }) {
   /** The message next to a field, when it is the first one breaking a rule. */
   function said(field: string) {
     return problem?.field === field ? (
-      <p id={`${field}-problem`} className="mt-1 text-sm text-neutral-900">
+      <p id={`${field}-problem`} className="text-problem mt-1 text-sm">
         {problem.message}
       </p>
     ) : null;
@@ -233,13 +257,13 @@ export default function MealForm({ foods }: { foods: Food[] }) {
           <span className="text-xl leading-none">←</span>
           Meals
         </button>
-        <h2 className="text-2xl leading-snug font-medium tracking-tight text-balance">
+        <h2 className="text-2xl leading-snug font-medium tracking-tight text-balance md:flex md:min-h-10 md:items-center">
           Add a meal
         </h2>
       </div>
 
       {failure !== null && (
-        <p role="alert" className="mt-2 text-base">
+        <p role="alert" className="text-problem mt-2 text-base">
           {failure}
         </p>
       )}
@@ -266,16 +290,42 @@ export default function MealForm({ foods }: { foods: Food[] }) {
           <label htmlFor="meal-servings" className={label}>
             Servings
           </label>
-          <input
-            id="meal-servings"
-            type="text"
-            inputMode="numeric"
-            value={servings}
-            onChange={(event) => setServings(event.target.value)}
-            aria-invalid={problem?.field === "meal-servings"}
-            aria-describedby={describedBy("meal-servings")}
-            className={`${line} w-20 tabular-nums`}
-          />
+          <div className="flex items-center">
+            <button
+              type="button"
+              onClick={() => setServings(String(Math.max(servingCount - 1, 1)))}
+              disabled={servingCount <= 1}
+              aria-label="Fewer servings"
+              className={`${step} pr-3`}
+            >
+              −
+            </button>
+            <input
+              id="meal-servings"
+              type="text"
+              inputMode="numeric"
+              value={servings}
+              onChange={(event) =>
+                setServings(event.target.value.replace(/\D/g, ""))
+              }
+              aria-invalid={problem?.field === "meal-servings"}
+              aria-describedby={describedBy("meal-servings")}
+              className={`${line} w-12 text-center tabular-nums`}
+            />
+            <button
+              type="button"
+              onClick={() =>
+                setServings(
+                  String(Math.min(servingCount + 1, MEAL_LIMITS.servings)),
+                )
+              }
+              disabled={servingCount >= MEAL_LIMITS.servings}
+              aria-label="More servings"
+              className={`${step} pl-3`}
+            >
+              +
+            </button>
+          </div>
           {said("meal-servings")}
         </div>
 
@@ -317,7 +367,9 @@ export default function MealForm({ foods }: { foods: Food[] }) {
                     placeholder="0"
                     value={row.amount}
                     onChange={(event) =>
-                      updateIngredient(row.key, { amount: event.target.value })
+                      updateIngredient(row.key, {
+                        amount: amountTyped(event.target.value),
+                      })
                     }
                     aria-label={`Ingredient ${index + 1}: quantity`}
                     aria-invalid={problem?.field === `amount-${row.key}`}
@@ -449,7 +501,7 @@ export default function MealForm({ foods }: { foods: Food[] }) {
         <button
           type="submit"
           disabled={saving}
-          className="text-base font-medium underline-offset-8 hover:underline focus-visible:underline focus-visible:outline-none disabled:text-neutral-500 disabled:no-underline"
+          className="rounded-md border border-neutral-300 px-6 py-2 text-base font-medium transition-colors hover:border-neutral-900 focus-visible:border-neutral-900 focus-visible:outline-none disabled:border-neutral-200 disabled:text-neutral-500"
         >
           {saving ? "Saving…" : "Save"}
         </button>

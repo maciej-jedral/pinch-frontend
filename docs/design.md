@@ -28,10 +28,12 @@ classes.
 | Hairlines                         | neutral 200 (dividers), 300 (fields) | `border-neutral-200`, `border-neutral-300`              |
 | Hover and focus on grey controls  | neutral 900                          | `hover:text-neutral-900 focus-visible:text-neutral-900` |
 | Brand mark, and the chef at work  | `#6b4fbb`                            | `text-brand`                                            |
+| A broken rule, a failed save      | `#a3472f` (muted brick)              | `text-problem`, `aria-invalid:border-problem`           |
+| A new Food added by the chef      | `#3f7652` (muted sage)               | `text-added`                                            |
 
 The violet is the logo, the wordmark and the app icons, and otherwise only the chef at work: the hat
 while it listens, the dots in the field, the stroke round the hat while it thinks. Selection and focus
-are shown in greys and weight.
+are shown in greys and weight. The brick is only for what went wrong in a form, the sage only for a new Food the chef has added.
 
 The colours are CSS variables in `src/app/globals.css`, mapped to Tailwind under `@theme`.
 
@@ -67,11 +69,14 @@ Geist Sans (`font-sans`), two weights: normal and `font-medium`.
   lines in the detail pane (24 px, then 16 px grey), centred in its height, and no Meal is marked; on
   phones one 14 px grey line under the search field while nothing is searched or answered.
 - **Forms** (adding a Meal): small grey labels (`text-sm text-neutral-500`) over one-line fields;
-  quiet text controls (`+ Add ingredient`, `+ Add step`, the × to remove a row); **Save** in
-  `font-medium`. A broken rule is one short dark line under its field; a failure to save is one line at
-  the top. A row is moved by a faint `⋮⋮` handle at its left (`neutral-400`, dark while moving). The
+  quiet text controls (`+ Add ingredient`, `+ Add step`, the × to remove a row); **Save**, the one
+  outlined button: `font-medium` in a hairline box (`rounded-md border-neutral-300`, dark on hover and
+  focus). Quantities and servings take only digits (and one decimal point or comma). A broken rule is one short brick line under its field, whose underline turns brick; a
+  failure to save is one brick line at the top. A row is moved by a faint `⋮⋮` handle at its left (`neutral-400`, dark while moving). The
   catalog's options open under the field, edged by a hairline and a soft shadow, the only shadow in
-  Pinch. The chef's estimate for a new Food is one grey line under it.
+  Pinch. A new Food the chef has added gets one sage line under it, "New food added, nutrition estimated",
+  and a quiet _Details_ that opens its amounts per 100 in grey, credited to the chef (a toggle, not a hover, so it
+  works on phones).
 - **The ways to add a Meal**: "+ Add your own meal", a third, 14 px grey line under the chef's welcome
   from `md` up, and "+ Add a meal", the last row of the full list, in the list's style.
 - **The invitation** beside the hat on a Meal's page: "Missing an ingredient? Unsure of a step? Ask the
@@ -103,7 +108,7 @@ hat only changes colour). No slide-ins.
   `Wordmark.tsx`) and top and bottom padding with `env(safe-area-inset-*)`; `viewportFit: "cover"`.
 - Phones: headers and search stay pinned (`sticky top-0 bg-background`) while content scrolls.
 - Nothing scrolls the page sideways at 375 px or 1280 px; a wide table scrolls inside its own
-  `overflow-x-auto` box with the first columns pinned.
+  `overflow-x-auto` box with the first columns pinned and a thin scrollbar, like the Meal list's.
 - From `md` up a list sits in a narrow left column (`md:w-72`) beside the details.
 
 ## Interaction
