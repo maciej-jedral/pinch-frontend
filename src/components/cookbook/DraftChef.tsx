@@ -164,7 +164,7 @@ export default function DraftChef({
             maxLength={blank ? MAX_RECIPE_LENGTH : undefined}
             placeholder={
               blank
-                ? "Say, type or paste the recipe"
+                ? "Skip the form: paste a recipe or tell the chef"
                 : "Tell the chef what to change"
             }
             onChange={(event) => {
@@ -216,9 +216,6 @@ export default function DraftChef({
             >
               {blank ? "Fill the form" : "Send"}
             </button>
-          ) : said === null && message === null && blank && !busy ? (
-            // The third way in, beside the two the line offers.
-            "or fill in the form yourself"
           ) : (
             (said ?? message)
           )}
