@@ -56,7 +56,7 @@ Geist Sans (`font-sans`), two weights: normal and `font-medium`.
 - Separation by hairline only where needed: `divide-y divide-neutral-200`, `border-l border-neutral-200`.
 - A text field is one underlined line: `border-b border-neutral-300`, darker on focus, no box.
 - The chosen tab is underlined text (`underline underline-offset-8 decoration-1`); the others are grey.
-- The current item in a list is `font-medium`; the others are grey.
+- The current item in a list is dark text; the others are grey.
 - Focus is shown by an underline or darker text (`focus-visible:underline`), not an outline ring.
 - From `md` up the search field's line is level with the chosen tab's underline; a change to the
   heading's height or the tabs' margin moves one of them.

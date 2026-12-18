@@ -311,7 +311,7 @@ export default function MealList({
                 scroll={!mealOpen}
                 onClick={onOpen}
                 aria-current={isShown ? "page" : undefined}
-                className={`block w-full py-4 text-left text-lg leading-snug tracking-tight text-balance focus-visible:underline focus-visible:outline-none md:py-1.5 md:text-base md:tracking-normal ${isShown ? "md:font-medium" : "md:text-neutral-500 md:hover:text-neutral-900 md:focus-visible:text-neutral-900"}`}
+                className={`block w-full py-4 text-left text-lg leading-snug tracking-tight text-balance focus-visible:underline focus-visible:outline-none md:py-1.5 md:text-base md:tracking-normal ${isShown ? "" : "md:text-neutral-500 md:hover:text-neutral-900 md:focus-visible:text-neutral-900"}`}
               >
                 {meal.name}
               </Link>
