@@ -204,6 +204,31 @@ describe("DraftChef", () => {
     expect(field()).toBeEnabled();
   });
 
+  it("drops a reply that lands after the visitor has left", async () => {
+    let finish: (
+      value: Awaited<ReturnType<typeof draftMeal>>,
+    ) => void = () => {};
+    vi.mocked(draftMeal).mockReturnValue(
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+    );
+    const onDrafted = vi.fn();
+    const { unmount } = render(<Chef onDrafted={onDrafted} />);
+    await send("for two");
+
+    unmount();
+    await act(async () =>
+      finish({
+        kind: "drafted",
+        message: "Set 2 servings.",
+        draft: REPLY,
+      }),
+    );
+
+    expect(onDrafted).not.toHaveBeenCalled();
+  });
+
   it.each([
     [{ kind: "nothingHeard" } as const, "I didn’t catch that"],
     [{ kind: "tooMany" } as const, "The chef is resting, try again later"],

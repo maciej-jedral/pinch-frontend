@@ -50,6 +50,14 @@ export default function DraftChef({
   const [message, setMessage] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const hatRef = useRef<HTMLButtonElement>(null);
+  // A reply that lands after the visitor has left must not fill the stored form behind their back.
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
 
   const tooLong = !blank && text.trim().length > MAX_CHANGE_LENGTH;
 
@@ -57,6 +65,7 @@ export default function DraftChef({
     onBusy(true);
     setNote(null);
     const result = await draftMeal(words, request());
+    if (!mounted.current) return;
     onBusy(false);
     if (result.kind === "drafted") {
       onDrafted(result.draft);
