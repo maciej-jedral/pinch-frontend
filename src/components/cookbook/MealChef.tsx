@@ -179,7 +179,7 @@ export default function MealChef({ mealId }: { mealId: string }) {
               ? "text-brand"
               : hat === "thinking"
                 ? "text-neutral-500"
-                : "text-neutral-400 hover:text-neutral-900 focus-visible:text-neutral-900"
+                : "text-neutral-400 hover:text-brand focus-visible:text-brand"
           }`}
         >
           <ChefHat state={hat} className="size-9" />

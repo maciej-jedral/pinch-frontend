@@ -164,7 +164,7 @@ export default function DraftChef({
             maxLength={blank ? MAX_RECIPE_LENGTH : undefined}
             placeholder={
               blank
-                ? "Tell the chef the recipe, or paste it"
+                ? "Say, type or paste the recipe"
                 : "Tell the chef what to change"
             }
             onChange={(event) => {
@@ -192,7 +192,7 @@ export default function DraftChef({
             className={`absolute -top-0.5 right-0 p-1 focus-visible:outline-none ${
               recorder.listening
                 ? "text-brand"
-                : "text-neutral-400 hover:text-neutral-900 focus-visible:text-neutral-900"
+                : "text-neutral-400 hover:text-brand focus-visible:text-brand"
             }`}
           >
             <ChefHat
@@ -216,6 +216,9 @@ export default function DraftChef({
             >
               {blank ? "Fill the form" : "Send"}
             </button>
+          ) : said === null && message === null && blank && !busy ? (
+            // The third way in, beside the two the line offers.
+            "or fill in the form yourself"
           ) : (
             (said ?? message)
           )}

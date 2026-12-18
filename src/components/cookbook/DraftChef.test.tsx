@@ -92,8 +92,11 @@ describe("DraftChef", () => {
 
     expect(field()).toHaveAttribute(
       "placeholder",
-      "Tell the chef the recipe, or paste it",
+      "Say, type or paste the recipe",
     );
+    expect(
+      screen.getByText("or fill in the form yourself"),
+    ).toBeInTheDocument();
     expect(field()).toHaveAttribute("maxLength", "4000");
     expect(
       screen.queryByRole("button", { name: "Start over" }),
@@ -107,6 +110,9 @@ describe("DraftChef", () => {
       "placeholder",
       "Tell the chef what to change",
     );
+    expect(
+      screen.queryByText("or fill in the form yourself"),
+    ).not.toBeInTheDocument();
     expect(field()).not.toHaveAttribute("maxLength");
   });
 
