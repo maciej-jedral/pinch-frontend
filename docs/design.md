@@ -62,10 +62,10 @@ Geist Sans (`font-sans`), two weights: normal and `font-medium`.
 - From `md` up the search field's line is level with the chosen tab's underline; a change to the
   heading's height or the tabs' margin moves one of them.
 - No cards: everything is lines and text.
-- **The chef's welcome** at `/`: two centred lines, "Not sure what to cook?" (18 px, 24 px from `md`
-  up) and "Tap the hat and tell the chef." in grey. From `md` up it fills the detail pane, centred in
-  its height, and no Meal is marked; on phones it sits between the search and the list while nothing is
-  searched or answered. Text only: a drawn hat there would look tappable.
+- **The chef's welcome** at `/`: "Not sure what to cook? Tap [hat] and tell the chef.", the hat drawn
+  in the line at 1.5 em, on the baseline, in the text's grey (not a button). From `md` up two centred
+  lines in the detail pane (24 px, then 16 px grey), centred in its height, and no Meal is marked; on
+  phones one 14 px grey line under the search field while nothing is searched or answered.
 - **The invitation** beside the hat on a Meal's page: "Missing an ingredient? Unsure of a step? Ask the
   chef." Tapping it starts listening, like the hat.
 

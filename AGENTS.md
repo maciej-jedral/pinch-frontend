@@ -21,8 +21,8 @@ in the meta repo.
 - **App** — `/` is the cookbook.
   `src/app/(cookbook)/layout.tsx` fetches the Meal list and renders `components/cookbook/Cookbook` (list
   column, detail pane, the chosen tab kept across Meals); `(cookbook)/page.tsx` shows the chef's welcome
-  (`ChefWelcome`, [spec 0002](docs/specs/0002-chef-invitations.md); on phones `MealList` shows it above
-  the list), `(cookbook)/meals/[id]/page.tsx` the chosen Meal, rendered on first visit
+  (`ChefWelcome`, [spec 0002](docs/specs/0002-chef-invitations.md); on phones `MealList` shows it as a
+  line under the search), `(cookbook)/meals/[id]/page.tsx` the chosen Meal, rendered on first visit
   (`generateStaticParams` → `[]`).
   `src/lib/meals.ts` fetches server side with `revalidate: 3600`; a `404` is `notFound()`, any other
   failure throws and is never cached, so the last good page keeps being served. With no good page, the root

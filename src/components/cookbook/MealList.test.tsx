@@ -343,9 +343,12 @@ describe("MealList", () => {
     chefAnswers(found("pasta", ["3"]));
     renderList(vi.fn(), true);
     const search = screen.getByRole("searchbox");
-    const welcome = () => screen.queryByText("Tap the hat and tell the chef.");
+    const welcome = () => screen.queryByText(/Not sure what to cook\?/);
 
-    expect(welcome()).toBeInTheDocument();
+    // The hat is drawn in the line; screen readers hear "the hat".
+    expect(welcome()).toHaveTextContent(
+      "Not sure what to cook? Tap the hat and tell the chef.",
+    );
     fireEvent.focus(search);
     expect(screen.queryByRole("note")).toBeNull();
 

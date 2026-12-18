@@ -24,9 +24,10 @@ this meal" reads as an instruction for using the controls, not as an invitation.
 ## Requirements
 
 - **R1.** At `/`, from `md` up, the detail pane shows no Meal: two centred lines, "Not sure what to
-  cook?" and, in grey, "Tap the hat and tell the chef." No Meal in the list is marked.
-- **R2.** At `/` on phones, the same two lines show centred between the search field and the list, while
-  the search is empty and the chef has given no answer.
+  cook?" and, in grey, "Tap [hat] and tell the chef.", the hat drawn in the line (screen readers hear
+  "the hat"). No Meal in the list is marked.
+- **R2.** At `/` on phones, one grey line under the search field, "Not sure what to cook? Tap [hat] and
+  tell the chef.", while the search is empty and the chef has given no answer.
 - **R3.** The first-use hint card under the hat is gone.
 - **R4.** On a Meal's page, the line beside the hat reads "Missing an ingredient? Unsure of a step? Ask
   the chef." until the first Exchange; tapping the line starts listening, as the hat does.
@@ -44,9 +45,11 @@ this meal" reads as an instruction for using the controls, not as an invitation.
 
 ## Decisions
 
-- **Text only in the welcome** — a drawn hat in the pane would look tappable; the real one is next to it.
+- **A small hat in the sentence, not a big one in the pane** — the big one would look tappable; in the
+  line it reads as a symbol and shows what to look for.
 - **The welcome replaces the hint card** — one explanation, not two.
-- **The same welcome on phones** — the explanation is for the whole app, not only for wide screens.
+- **The welcome on phones too, as one line under the search** — the explanation is for the whole app;
+  centred between search and list it looked wedged in.
 
 ## Verification
 

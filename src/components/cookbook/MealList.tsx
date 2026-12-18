@@ -230,6 +230,7 @@ export default function MealList({
             <ChefHat state={hat} className="size-9" />
           </button>
         </div>
+        {showWelcome && <ChefWelcome inline className="mt-3 md:hidden" />}
         <div role="status">
           {hat === "listening" && <span className="sr-only">Listening…</span>}
           {answer !== null && (
@@ -258,7 +259,6 @@ export default function MealList({
           )}
         </div>
       </div>
-      {showWelcome && <ChefWelcome className="py-10 md:hidden" />}
       <ul
         ref={listRef}
         className="divide-y divide-neutral-200 md:-mx-2 md:flex-1 md:space-y-1 md:divide-y-0 md:overflow-y-auto md:px-2 md:pb-16 md:[scrollbar-width:thin]"
