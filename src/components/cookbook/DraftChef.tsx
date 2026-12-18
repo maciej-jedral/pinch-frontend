@@ -98,6 +98,10 @@ export default function DraftChef({
       return;
     }
     event.preventDefault();
+    send();
+  }
+
+  function send() {
     const words = text.trim();
     if (words === "" || tooLong || busy) return;
     void ask(words);
@@ -170,7 +174,7 @@ export default function DraftChef({
             onKeyDown={onKeyDown}
             aria-label="Tell the chef"
             aria-invalid={tooLong}
-            className="field-sizing-content block max-h-60 min-h-10 w-full resize-none border-b border-neutral-300 bg-transparent py-2 pr-12 text-base leading-6 outline-none placeholder:text-neutral-400 focus:border-neutral-900 disabled:text-neutral-500"
+            className="field-sizing-content block max-h-60 [scrollbar-width:thin] min-h-10 w-full resize-none border-b border-neutral-300 bg-transparent py-2 pr-12 text-base leading-6 outline-none placeholder:text-neutral-400 focus:border-neutral-900 disabled:text-neutral-500"
           />
         )}
         {busy ? (
@@ -203,23 +207,33 @@ export default function DraftChef({
         className="flex min-h-6 items-baseline gap-3 text-sm text-neutral-500"
       >
         <p className="min-w-0 flex-1">
-          {said ?? message}
-          {said === null && message !== null && canUndo && (
-            <>
-              {" "}
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => {
-                  setMessage(null);
-                  onUndo();
-                }}
-                className={quiet}
-              >
-                Undo
-              </button>
-            </>
+          {said === null && text.trim() !== "" && !busy ? (
+            // Enter sends too; this is the way for a pasted recipe and for touch.
+            <button type="button" onClick={send} className={quiet}>
+              {blank ? "Fill the form" : "Send"}
+            </button>
+          ) : (
+            (said ?? message)
           )}
+          {said === null &&
+            text.trim() === "" &&
+            message !== null &&
+            canUndo && (
+              <>
+                {" "}
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => {
+                    setMessage(null);
+                    onUndo();
+                  }}
+                  className={quiet}
+                >
+                  Undo
+                </button>
+              </>
+            )}
         </p>
         {!blank && (
           <button

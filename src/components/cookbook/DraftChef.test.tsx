@@ -132,6 +132,32 @@ describe("DraftChef", () => {
     expect(screen.queryByText("Set 2 servings.")).not.toBeInTheDocument();
   });
 
+  it("sends with Fill the form, shown once there is text", async () => {
+    vi.mocked(draftMeal).mockResolvedValue({
+      kind: "drafted",
+      message: "Filled in pancakes.",
+      draft: REPLY,
+    });
+    render(<Chef blank />);
+    expect(
+      screen.queryByRole("button", { name: "Fill the form" }),
+    ).not.toBeInTheDocument();
+    fireEvent.change(field(), { target: { value: "pancakes:\n2 eggs" } });
+
+    await act(async () =>
+      fireEvent.click(screen.getByRole("button", { name: "Fill the form" })),
+    );
+
+    expect(draftMeal).toHaveBeenCalledWith("pancakes:\n2 eggs", REQUEST);
+  });
+
+  it("offers Send for a change to a filled form", () => {
+    render(<Chef />);
+    fireEvent.change(field(), { target: { value: "for two" } });
+
+    expect(screen.getByRole("button", { name: "Send" })).toBeInTheDocument();
+  });
+
   it("keeps a new line on Shift+Enter", () => {
     render(<Chef />);
     fireEvent.change(field(), { target: { value: "x" } });
