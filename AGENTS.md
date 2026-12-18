@@ -59,6 +59,17 @@ in the meta repo.
   over the catalog whose last option asks the chef for a new Food (a new Food shows a green line, its estimate read-only behind _Details_).
   `SortableList` reorders Ingredients and steps: dnd-kit's mouse and touch sensors by the ⋮⋮ handle; the
   keyboard (Space, ↑/↓, Space or Esc) is handled on the handle itself, with an `aria-live` line.
+- **The chef drafts the Meal** ([spec 0008](../docs/specs/0008-chef-drafts-the-meal.md)) — `DraftChef`,
+  the line above `MealForm`'s fields: a pasted or typed recipe (up to 4000 characters on an empty form,
+  300 for a change) or a recording (60 s at most, `useRecorder` `maxMs`) goes with the current form to
+  `draftMeal` (`src/lib/chef.ts`, `POST /api/chef/meal-draft`: `drafted`, `nothingHeard`, `tooMany`, `off`).
+  Enter or the quiet _Fill the form_ / _Send_ link sends; the hat at the line's right end records and turns
+  into `PotSpinner` while the chef writes; the fields are a disabled `fieldset` meanwhile. `useMealDraft`
+  keeps the form in `localStorage` (`pinch.meal.draft`, a `useSyncExternalStore` store; cleared by _Start
+  over_ and after saving). `fromReply` maps the reply: a matched Food fills its row, an unmatched one stays
+  `pending` and `FoodPicker` offers to add it; on picking, `resolveQuantity` (`src/lib/units.ts`) turns the
+  chef's amount into the Food's unit or Measure. _Undo_ restores the form before the chef's last change while
+  nothing has been edited since. Tests mock `draftMeal`.
 - **Tooling** (inside the container): `npm test` (Vitest), `npm run lint`, `npm run typecheck`,
   `npm run format`.
 - **Hosting** — Vercel Hobby via the GitHub integration (push to `main` → prod, PR → preview), functions

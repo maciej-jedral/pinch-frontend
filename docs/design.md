@@ -31,8 +31,9 @@ classes.
 | A broken rule, a failed save      | `#a3472f` (muted brick)              | `text-problem`, `aria-invalid:border-problem`           |
 | A new Food added by the chef      | `#3f7652` (muted sage)               | `text-added`                                            |
 
-The violet is the logo, the wordmark and the app icons, and otherwise only the chef at work: the hat
-while it listens, the dots in the field, the stroke round the hat while it thinks. Selection and focus
+The violet is the logo, the wordmark and the app icons, and otherwise only the chef: every hat on hover
+and focus, the hat while it listens, the dots in the field, the stroke round the hat while it thinks,
+the stirring spoon while it writes a Meal. Selection and focus
 are shown in greys and weight. The brick is only for what went wrong in a form, the sage only for a new Food the chef has added.
 
 The colours are CSS variables in `src/app/globals.css`, mapped to Tailwind under `@theme`.
@@ -77,6 +78,12 @@ Geist Sans (`font-sans`), two weights: normal and `font-medium`.
   Pinch. A new Food the chef has added gets one sage line under it, "New food added, nutrition estimated",
   and a quiet _Details_ that opens its amounts per 100 in grey, credited to the chef (a toggle, not a hover, so it
   works on phones).
+- **The chef's line** above the form: one underlined field, level with the search line from `md` up,
+  the hat at its right end as in search, and the placeholder "Paste a recipe, tell the chef, or fill in
+  below" ("Tell the chef what to change" once the form has something). Once there is text, a quiet
+  _Fill the form_ (or _Send_) under it; the chef's one-line reply sits there afterwards, with a quiet
+  _Undo_, and _Start over_ on the right while the form has something. The field grows with the text up to
+  240 px, then scrolls with a thin scrollbar.
 - **The ways to add a Meal**: "+ Add your own meal", a third, 14 px grey line under the chef's welcome
   from `md` up, and "+ Add a meal", the last row of the full list, in the list's style.
 - **The invitation** beside the hat on a Meal's page: "Missing an ingredient? Unsure of a step? Ask the
@@ -101,6 +108,8 @@ hat only changes colour). No slide-ins.
   time: the hat stays still.
 - The chef thinking: the hat's outline fades to 30 % and a short violet stroke travels round it,
   2.4 s a lap (`hat-trace`).
+- The chef writing a Meal: the logo's pot takes the hat's place and its violet spoon stirs, 1.4 s
+  each way (`pot-stir`, `PotSpinner`).
 
 ## Layout
 
