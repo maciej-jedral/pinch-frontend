@@ -3,6 +3,7 @@
 import { formatQuantity } from "@/lib/format";
 import type { Meal } from "@/lib/meals";
 import { TABS, useCookbook } from "./Cookbook";
+import MealChef from "./MealChef";
 import NutritionTable from "./NutritionTable";
 
 /**
@@ -100,6 +101,8 @@ export default function MealDetail({
           />
         )}
       </div>
+
+      <MealChef mealId={meal.id} />
     </article>
   );
 }

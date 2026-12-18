@@ -26,6 +26,7 @@ function found(heard: string, mealIds: string[]): ChefResult {
       heard,
       actions: [{ type: "searchMeals", mealIds }],
       message: null,
+      language: null,
     },
   };
 }
@@ -248,13 +249,21 @@ describe("MealList", () => {
       "a request not about food",
       {
         kind: "reply",
-        reply: { heard: "weather?", actions: [], message: null },
+        reply: {
+          heard: "weather?",
+          actions: [],
+          message: null,
+          language: null,
+        },
       },
       "“weather?” · I can only search meals for now",
     ],
     [
       "nothing heard",
-      { kind: "reply", reply: { heard: "", actions: [], message: null } },
+      {
+        kind: "reply",
+        reply: { heard: "", actions: [], message: null, language: null },
+      },
       "I didn’t catch that",
     ],
     [

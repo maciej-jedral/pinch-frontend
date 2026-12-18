@@ -1,12 +1,25 @@
 /** Something the chef asks the page to do. Only the types this page knows are kept. */
 export type ChefAction = { type: "searchMeals"; mealIds: string[] };
 
-/** What `POST /api/chef` answers: what it heard and what to do about it. */
+/** The language of the chef's message, for the voice that reads it. */
+export type ChefLanguage = "pl" | "en";
+
+/** What `POST /api/chef` answers: what it heard, what to do about it, and for a Meal, an answer in words. */
 export type ChefReply = {
   heard: string;
   actions: ChefAction[];
   message: string | null;
+  language: ChefLanguage | null;
 };
+
+/** One question about a Meal and the chef's answer. */
+export type Exchange = { heard: string; message: string };
+
+/** Asking about one Meal: its id and the Conversation so far, oldest first (spec 0006). */
+export type AboutMeal = { mealId: string; history: Exchange[] };
+
+/** The backend takes at most this many earlier Exchanges and decides itself how many the chef sees. */
+export const MAX_HISTORY = 20;
 
 export type ChefResult =
   | { kind: "reply"; reply: ChefReply }
@@ -24,13 +37,21 @@ const TIMEOUT_MS = 45_000;
 /** The backend takes 1–200 characters of text. */
 export const MAX_TEXT_LENGTH = 200;
 
-function body(request: string | Blob): BodyInit {
+function body(request: string | Blob, about?: AboutMeal): BodyInit {
+  const meal =
+    about === undefined
+      ? {}
+      : { mealId: about.mealId, history: about.history.slice(-MAX_HISTORY) };
   if (typeof request === "string") {
-    return JSON.stringify({ text: request });
+    return JSON.stringify({ text: request, ...meal });
   }
   const form = new FormData();
   const extension = request.type.includes("mp4") ? "mp4" : "webm";
   form.append("audio", request, `ask.${extension}`);
+  if (about !== undefined) {
+    form.append("mealId", meal.mealId as string);
+    form.append("history", JSON.stringify(meal.history));
+  }
   return form;
 }
 
@@ -46,17 +67,21 @@ function readAction(action: unknown): ChefAction | null {
 
 function readReply(json: unknown): ChefReply | null {
   if (typeof json !== "object" || json === null) return null;
-  const { heard, actions, message } = json as Record<string, unknown>;
+  const { heard, actions, message, language } = json as Record<string, unknown>;
   if (typeof heard !== "string" || !Array.isArray(actions)) return null;
   return {
     heard,
     actions: actions.map(readAction).filter((action) => action !== null),
     message: typeof message === "string" ? message : null,
+    language: language === "pl" || language === "en" ? language : null,
   };
 }
 
-/** Sends typed words or a recording to the chef. Never throws. */
-export async function askChef(request: string | Blob): Promise<ChefResult> {
+/** Sends typed words or a recording to the chef, about one Meal when `about` is given. Never throws. */
+export async function askChef(
+  request: string | Blob,
+  about?: AboutMeal,
+): Promise<ChefResult> {
   try {
     const response = await fetch(`${API_URL}/api/chef`, {
       method: "POST",
@@ -64,7 +89,7 @@ export async function askChef(request: string | Blob): Promise<ChefResult> {
         typeof request === "string"
           ? { "Content-Type": "application/json" }
           : undefined,
-      body: body(request),
+      body: body(request, about),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
     if (response.status === 429) return { kind: "resting" };

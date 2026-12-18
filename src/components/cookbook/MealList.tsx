@@ -5,6 +5,7 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { askChef, MAX_TEXT_LENGTH, type ChefResult } from "@/lib/chef";
 import type { MealSummary } from "@/lib/meals";
 import ChefHat, { type HatState } from "./ChefHat";
+import CrossIcon from "./CrossIcon";
 import { useRecorder } from "./useRecorder";
 import VoiceDots from "./VoiceDots";
 
@@ -290,17 +291,7 @@ export default function MealList({
                 aria-label="Clear the chef’s answer"
                 className="-my-1 mr-2.5 ml-auto p-1 hover:text-neutral-900 focus-visible:text-neutral-900 focus-visible:outline-none"
               >
-                <svg
-                  viewBox="0 0 16 16"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={1.25}
-                  strokeLinecap="round"
-                  aria-hidden="true"
-                  className="size-4"
-                >
-                  <path d="M4 4 L12 12 M12 4 L4 12" />
-                </svg>
+                <CrossIcon />
               </button>
             </p>
           )}

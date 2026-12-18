@@ -37,6 +37,14 @@ in the meta repo.
   MP4 (Safari), 15 s at most, and gives an `AnalyserNode` that `VoiceDots` reads. While listening, a click
   outside the hat (not a touch) sends and is swallowed; Esc cancels. From md up at `/`, `Cookbook` moves to
   the chef's first find with `router.replace`. Tests mock `askChef`; recording is checked by hand.
+- **The chef at a Meal** ([spec 0006](../docs/specs/0006-chef-at-the-meal.md)) — `MealChef` under the tab
+  panel in `MealDetail`: voice only (the same hat, `useRecorder`, `VoiceDots`, click-outside sends, Esc
+  cancels). `askChef(audio, { mealId, history })` sends the last 20 Exchanges; the backend picks how many
+  the chef sees. The answer shows and `useSpeech` reads it with the browser's `speechSynthesis` (a voice
+  for the reply's `language`; none → text only; `prime()` on the tap unlocks speech on iPhones; stops on
+  unmount). Only the latest Exchange shows, _Earlier (N)_ the rest. `useMealConversation` keeps it per
+  Meal in `localStorage` (`pinch.chef.meal.<id>`, dropped 12 h after the last Exchange; × clears).
+  `CrossIcon` is the shared ×.
 - **Tooling** (inside the container): `npm test` (Vitest), `npm run lint`, `npm run typecheck`,
   `npm run format`.
 - **Hosting** — Vercel Hobby via the GitHub integration (push to `main` → prod, PR → preview), functions
