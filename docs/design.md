@@ -14,8 +14,8 @@ classes.
 - **Details on demand.** Names first, details on choosing, secondary data (the nutrition breakdown)
   behind a control.
 - **Wording** uses the domain model's terms (`../docs/domain/domain-model.md` in the meta repo), short,
-  with no helper text beyond the chef's first-use hint: "Meals", "Search or ask the chef…", "Serves 2",
-  "Per serving".
+  with no helper text beyond the chef's welcome at `/` and the invitation on a Meal's page: "Meals",
+  "Search or ask the chef…", "Serves 2", "Per serving".
 
 ## Colour
 
@@ -39,14 +39,15 @@ The colours are CSS variables in `src/app/globals.css`, mapped to Tailwind under
 
 Geist Sans (`font-sans`), two weights: normal and `font-medium`.
 
-| Role                                | Phones            | From `md` up      |
-| ----------------------------------- | ----------------- | ----------------- |
-| Controls: tabs, links, column heads | 14 px `text-sm`   | 14 px `text-sm`   |
-| Content: lists, steps, tables       | 16 px `text-base` | 16 px `text-base` |
-| The screen's title                  | 24 px `text-2xl`  | 24 px `text-2xl`  |
+| Role                          | Phones            | From `md` up      |
+| ----------------------------- | ----------------- | ----------------- |
+| Controls: links, column heads | 14 px `text-sm`   | 14 px `text-sm`   |
+| Content: lists, steps, tables | 16 px `text-base` | 16 px `text-base` |
+| The screen's title            | 24 px `text-2xl`  | 24 px `text-2xl`  |
 
 - Lists of names on phones are the one exception: 18 px (`text-lg`), reading like a menu.
-- The wordmark is 18 px `font-medium` beside a 40 px logo.
+- The tabs are 16 px (`text-base`), like content.
+- The wordmark is 18 px `font-medium` beside a 40 px logo; both lead to the front page.
 - Large text is slightly tighter and balanced: `tracking-tight text-balance`.
 - Numbers use tabular figures: `tabular-nums`. Energy is a whole number, other Nutrients one decimal
   (`src/lib/format.ts`).
@@ -56,13 +57,17 @@ Geist Sans (`font-sans`), two weights: normal and `font-medium`.
 - Separation by hairline only where needed: `divide-y divide-neutral-200`, `border-l border-neutral-200`.
 - A text field is one underlined line: `border-b border-neutral-300`, darker on focus, no box.
 - The chosen tab is underlined text (`underline underline-offset-8 decoration-1`); the others are grey.
-- The current item in a list is `font-medium`; the others are grey.
+- The current item in a list is dark text; the others are grey.
 - Focus is shown by an underline or darker text (`focus-visible:underline`), not an outline ring.
 - From `md` up the search field's line is level with the chosen tab's underline; a change to the
   heading's height or the tabs' margin moves one of them.
-- **Cards:** today there is one, the chef's first-use hint, under the hat with a small arrow pointing
-  up at it (white, `border-neutral-200`, `rounded-lg`, a soft shadow). It floats over the list and goes
-  once this browser has asked the chef. Everything else is lines and text.
+- No cards: everything is lines and text.
+- **The chef's welcome** at `/`: "Not sure what to cook? Tap [hat] and tell the chef.", the hat drawn
+  in the line at 1.5 em, on the baseline, in the text's grey (not a button). From `md` up two centred
+  lines in the detail pane (24 px, then 16 px grey), centred in its height, and no Meal is marked; on
+  phones one 14 px grey line under the search field while nothing is searched or answered.
+- **The invitation** beside the hat on a Meal's page: "Missing an ingredient? Unsure of a step? Ask the
+  chef." Tapping it starts listening, like the hat.
 
 ## Icons
 
@@ -77,7 +82,7 @@ Direction and Enter use text glyphs (`←`, `→`, `↵`), with the action as th
 Rare and quiet, all in `globals.css`, all off with `prefers-reduced-motion` (the dots stand still, the
 hat only changes colour). No slide-ins.
 
-- `fade-in`: 120 ms when a Meal, a tab or the hint appears.
+- `fade-in`: 120 ms when a Meal, a tab or the welcome appears.
 - The chef listening: seven 6 px violet dots in the field, in place of its text, rise up to 7 px with
   the voice (`VoiceDots`); without a voice level, a slow wave (`voice-wave`). One thing moves at a
   time: the hat stays still.

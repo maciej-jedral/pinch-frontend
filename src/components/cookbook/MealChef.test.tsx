@@ -68,6 +68,8 @@ function answers(heard: string, message: string, language: "pl" | "en") {
   vi.mocked(askChef).mockResolvedValueOnce(result);
 }
 
+const INVITATION = "Missing an ingredient? Unsure of a step? Ask the chef.";
+
 const hat = () =>
   screen.getByRole("button", { name: /Ask the chef about this meal|Stop/ });
 
@@ -89,11 +91,19 @@ describe("MealChef", () => {
   it("invites a spoken question and has no text field", () => {
     render(<MealChef mealId="3" />);
 
-    expect(
-      screen.getByText("Tap the hat and ask about this meal"),
-    ).toBeInTheDocument();
+    expect(screen.getByText(INVITATION)).toBeInTheDocument();
     expect(hat()).toBeInTheDocument();
     expect(screen.queryByRole("textbox")).toBeNull();
+  });
+
+  it("starts listening when the invitation is tapped", async () => {
+    render(<MealChef mealId="3" />);
+
+    await act(async () => {
+      fireEvent.click(screen.getByText(INVITATION));
+    });
+
+    expect(hat()).toHaveAttribute("aria-pressed", "true");
   });
 
   it("sends the recording about this Meal, shows the answer and reads it aloud", async () => {
@@ -147,9 +157,7 @@ describe("MealChef", () => {
     );
 
     expect(screen.queryByText("Two.")).toBeNull();
-    expect(
-      screen.getByText("Tap the hat and ask about this meal"),
-    ).toBeInTheDocument();
+    expect(screen.getByText(INVITATION)).toBeInTheDocument();
     expect(speech.cancel).toHaveBeenCalled();
     expect(localStorage.getItem("pinch.chef.meal.3")).toBeNull();
   });

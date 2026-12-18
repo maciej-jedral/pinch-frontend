@@ -1,12 +1,10 @@
-import MealDetail from "@/components/cookbook/MealDetail";
-import { fetchMeal, fetchMeals } from "@/lib/meals";
+import ChefWelcome from "@/components/cookbook/ChefWelcome";
 
-export const revalidate = 3600;
-
-/** From md up, the first Meal's details beside the list; hidden below md, where the list shows alone. */
-export default async function FirstMeal() {
-  const [first] = await fetchMeals();
-  if (first === undefined) return null;
-  const meal = await fetchMeal(first.id);
-  return <MealDetail key={meal.id} meal={meal} />;
+/** From md up, the chef's welcome beside the list; below md the list shows alone, with the welcome in it. */
+export default function Home() {
+  return (
+    <div className="flex min-h-[calc(100dvh-6rem)] items-center justify-center pb-16">
+      <ChefWelcome />
+    </div>
+  );
 }

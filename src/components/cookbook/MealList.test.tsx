@@ -31,12 +31,13 @@ function found(heard: string, mealIds: string[]): ChefResult {
   };
 }
 
-function renderList(onChefFound = vi.fn()) {
+function renderList(onChefFound = vi.fn(), welcome = false) {
   return render(
     <MealList
       meals={MEALS}
       shownId="1"
       mealOpen={false}
+      welcome={welcome}
       onOpen={vi.fn()}
       onChefFound={onChefFound}
     />,
@@ -338,24 +339,30 @@ describe("MealList", () => {
     expect(hat).toHaveAttribute("aria-pressed", "false");
   });
 
-  it("points at the hat on focus until this browser has asked the chef", async () => {
+  it("welcomes with the chef until something is searched or answered", async () => {
     chefAnswers(found("pasta", ["3"]));
-    renderList();
+    renderList(vi.fn(), true);
     const search = screen.getByRole("searchbox");
+    const welcome = () => screen.queryByText(/Not sure what to cook\?/);
 
-    fireEvent.focus(search);
-    expect(screen.getByRole("note")).toHaveTextContent(
-      "Tap the hat and tell the chef what you’re in the mood for.",
+    // The hat is drawn in the line; screen readers hear "the hat".
+    expect(welcome()).toHaveTextContent(
+      "Not sure what to cook? Tap the hat and tell the chef.",
     );
+    fireEvent.focus(search);
+    expect(screen.queryByRole("note")).toBeNull();
 
     fireEvent.change(search, { target: { value: "pasta" } });
-    expect(screen.queryByRole("note")).toBeNull();
+    expect(welcome()).toBeNull();
     fireEvent.keyDown(search, { key: "Enter" });
     await expectLine("“pasta” · 1 meal");
     fireEvent.change(search, { target: { value: "" } });
-    fireEvent.blur(search);
-    fireEvent.focus(search);
+    expect(welcome()).toBeInTheDocument();
+  });
 
-    expect(screen.queryByRole("note")).toBeNull();
+  it("has no welcome while a Meal is open", () => {
+    renderList();
+
+    expect(screen.queryByText(/Not sure what to cook\?/)).toBeNull();
   });
 });

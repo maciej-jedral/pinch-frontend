@@ -5,12 +5,10 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { askChef, MAX_TEXT_LENGTH, type ChefResult } from "@/lib/chef";
 import type { MealSummary } from "@/lib/meals";
 import ChefHat, { type HatState } from "./ChefHat";
+import ChefWelcome from "./ChefWelcome";
 import CrossIcon from "./CrossIcon";
 import { useRecorder } from "./useRecorder";
 import VoiceDots from "./VoiceDots";
-
-/** Set once this browser has asked the chef; the hint under the hat stops showing. */
-const ASKED_KEY = "pinch.chefAsked";
 
 export function searchMeals(
   meals: MealSummary[],
@@ -52,22 +50,6 @@ function answerFor(result: ChefResult, meals: MealSummary[]): Answer {
   return { kind: "meals", heard, meals: found };
 }
 
-function hasAsked(): boolean {
-  try {
-    return localStorage.getItem(ASKED_KEY) !== null;
-  } catch {
-    return false;
-  }
-}
-
-function rememberAsked() {
-  try {
-    localStorage.setItem(ASKED_KEY, "1");
-  } catch {
-    // Storage blocked: the hint may show again next time.
-  }
-}
-
 /**
  * Search, the chef and the Meal names. Typing filters names; Enter, or the "Ask the chef" row, sends the
  * words to the chef; the hat records a spoken request. Keyboard: "/" focuses search, ↑ ↓ move through
@@ -78,6 +60,7 @@ export default function MealList({
   meals,
   shownId,
   mealOpen,
+  welcome = false,
   onOpen,
   onChefFound,
 }: {
@@ -86,6 +69,8 @@ export default function MealList({
   shownId: string | null;
   /** A Meal is open: moving to another replaces the history entry instead of adding one. */
   mealOpen: boolean;
+  /** Below md, the chef's welcome above the list while nothing is searched or answered. */
+  welcome?: boolean;
   onOpen: () => void;
   /** The chef found these Meals, best first. */
   onChefFound?: (meals: MealSummary[]) => void;
@@ -93,8 +78,6 @@ export default function MealList({
   const [query, setQuery] = useState("");
   const [answer, setAnswer] = useState<Answer | null>(null);
   const [thinking, setThinking] = useState(false);
-  const [hintAllowed, setHintAllowed] = useState(false);
-  const [focused, setFocused] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
   const hatRef = useRef<HTMLButtonElement>(null);
@@ -103,8 +86,6 @@ export default function MealList({
 
   async function ask(request: string | Blob) {
     const id = ++latest.current;
-    rememberAsked();
-    setHintAllowed(false);
     setAnswer(null);
     setThinking(true);
     const result = await askChef(request);
@@ -137,7 +118,6 @@ export default function MealList({
     if (recorder.listening) recorder.stop();
     else if (!thinking) {
       setAnswer(null);
-      setHintAllowed(false);
       void recorder.start();
     }
   }
@@ -209,8 +189,7 @@ export default function MealList({
   const shown =
     answer?.kind === "meals" ? answer.meals : searchMeals(meals, query);
   const askRow = answer?.kind !== "meals" && query.trim() !== "";
-  const hint =
-    focused && hintAllowed && query === "" && hat === "rest" && answer === null;
+  const showWelcome = welcome && query === "" && answer === null;
 
   return (
     <>
@@ -226,11 +205,6 @@ export default function MealList({
               setQuery(event.target.value);
               forget();
             }}
-            onFocus={() => {
-              setFocused(true);
-              setHintAllowed(!hasAsked());
-            }}
-            onBlur={() => setFocused(false)}
             onKeyDown={(event) => {
               if (event.key === "Enter") askTyped();
             }}
@@ -255,20 +229,8 @@ export default function MealList({
           >
             <ChefHat state={hat} className="size-9" />
           </button>
-          {hint && (
-            // A small card under the hat, its arrow pointing up at it. Floats over the list.
-            <div
-              role="note"
-              className="fade-in absolute top-full right-0 z-20 mt-3 w-56 rounded-lg border border-neutral-200 bg-white px-3.5 py-2.5 text-sm leading-snug text-pretty text-neutral-600 shadow-[0_4px_16px_-6px_rgb(0_0_0/0.12)]"
-            >
-              <span
-                aria-hidden="true"
-                className="absolute -top-[5px] right-[17px] size-2.5 rotate-45 border-t border-l border-neutral-200 bg-white"
-              />
-              Tap the hat and tell the chef what you&rsquo;re in the mood for.
-            </div>
-          )}
         </div>
+        {showWelcome && <ChefWelcome inline className="mt-3 md:hidden" />}
         <div role="status">
           {hat === "listening" && <span className="sr-only">Listening…</span>}
           {answer !== null && (
@@ -311,7 +273,7 @@ export default function MealList({
                 scroll={!mealOpen}
                 onClick={onOpen}
                 aria-current={isShown ? "page" : undefined}
-                className={`block w-full py-4 text-left text-lg leading-snug tracking-tight text-balance focus-visible:underline focus-visible:outline-none md:py-1.5 md:text-base md:tracking-normal ${isShown ? "md:font-medium" : "md:text-neutral-500 md:hover:text-neutral-900 md:focus-visible:text-neutral-900"}`}
+                className={`block w-full py-4 text-left text-lg leading-snug tracking-tight text-balance focus-visible:underline focus-visible:outline-none md:py-1.5 md:text-base md:tracking-normal ${isShown ? "" : "md:text-neutral-500 md:hover:text-neutral-900 md:focus-visible:text-neutral-900"}`}
               >
                 {meal.name}
               </Link>
