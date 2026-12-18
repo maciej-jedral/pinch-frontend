@@ -1,8 +1,8 @@
 # 0002. The chef's invitations
 
-- **Status:** Accepted
+- **Status:** Implemented
 - **Date:** 2026-12-18
-- **Implemented in:**
+- **Implemented in:** https://github.com/maciej-jedral/pinch-frontend/pull/16
 
 ## Problem
 
