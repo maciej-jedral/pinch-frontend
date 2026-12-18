@@ -42,7 +42,7 @@ export default function ChefWelcome({
           href="/meals/new"
           className="text-neutral-500 hover:text-neutral-900 focus-visible:text-neutral-900 focus-visible:underline focus-visible:outline-none"
         >
-          + Add your own meal
+          + Add your own recipe
         </Link>
       </p>
     </div>

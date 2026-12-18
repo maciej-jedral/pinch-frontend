@@ -2,36 +2,31 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import type { DraftReply } from "@/lib/chef";
 import type { Food } from "@/lib/foods";
 import { addMeal, MEAL_LIMITS, type NewMeal } from "@/lib/meals";
 import { mealAdded } from "@/lib/revalidate";
+import { amountTyped, parseAmount, resolveQuantity } from "@/lib/units";
 import { useCookbook } from "./Cookbook";
 import CrossIcon from "./CrossIcon";
+import DraftChef from "./DraftChef";
 import FoodPicker from "./FoodPicker";
 import SortableList from "./SortableList";
-
-type IngredientRow = {
-  key: string;
-  food: Food | null;
-  amount: string;
-  /** null: the Food's own unit. */
-  measureId: string | null;
-};
-type StepRow = { key: string; text: string };
+import {
+  emptyIngredient,
+  emptyStep,
+  fromReply,
+  isBlank,
+  newKey,
+  toRequest,
+  useMealDraft,
+  type IngredientRow,
+  type MealFormDraft,
+  type StepRow,
+} from "./useMealDraft";
 
 /** The first rule the form breaks: which field, and what to say next to it. */
 type Problem = { field: string; message: string };
-
-/** Rows added in the browser count up; the first rows have fixed keys, so the server's HTML matches. */
-let nextKey = 0;
-const newKey = () => `row-${++nextKey}`;
-const emptyIngredient = (key = newKey()): IngredientRow => ({
-  key,
-  food: null,
-  amount: "",
-  measureId: null,
-});
-const emptyStep = (key = newKey()): StepRow => ({ key, text: "" });
 
 function move<T>(list: T[], from: number, to: number): T[] {
   const next = [...list];
@@ -40,28 +35,13 @@ function move<T>(list: T[], from: number, to: number): T[] {
   return next;
 }
 
-/** "1,5" and "1.5" alike; NaN for anything else. */
-export function parseAmount(text: string): number {
-  const normalised = text.trim().replace(",", ".");
-  return /^\d+(\.\d+)?$|^\.\d+$/.test(normalised) ? Number(normalised) : NaN;
-}
-
-/** What typing leaves in a quantity: digits and one decimal point or comma. */
-export function amountTyped(text: string): string {
-  const kept = text.replace(/[^\d.,]/g, "");
-  const point = kept.search(/[.,]/);
-  return point === -1
-    ? kept
-    : kept.slice(0, point + 1) + kept.slice(point + 1).replace(/[.,]/g, "");
-}
-
 /** The R4 rules, in the order the fields appear; null when the Meal can be sent. */
-export function firstProblem(
-  name: string,
-  servings: string,
-  ingredients: IngredientRow[],
-  steps: StepRow[],
-): Problem | null {
+export function firstProblem({
+  name,
+  servings,
+  ingredients,
+  steps,
+}: MealFormDraft): Problem | null {
   const trimmed = name.trim();
   if (trimmed === "" || trimmed.length > MEAL_LIMITS.name) {
     return {
@@ -138,33 +118,32 @@ const remove =
 /**
  * Adding a Meal (spec 0007): name, servings, Ingredients from the catalog and the Preparation, both
  * reorderable. Checks the backend's rules before sending; nothing typed is lost on a failure. After
- * saving it shows the new Meal, with the list refreshed.
+ * saving it shows the new Meal, with the list refreshed. The chef fills or changes the whole form on
+ * request, and the form is kept in this browser until it is saved or started over (spec 0008).
  */
 export default function MealForm({ foods }: { foods: Food[] }) {
   const router = useRouter();
   const { back } = useCookbook();
   const [catalog, setCatalog] = useState(foods);
-  const [name, setName] = useState("");
-  const [servings, setServings] = useState("");
+  const { draft, setDraft, clear } = useMealDraft();
+  const { name, servings, ingredients, steps } = draft;
   /** What − and + count from: a typed whole number, otherwise nothing yet. */
   const servingCount = /^\d+$/.test(servings.trim())
     ? Number(servings.trim())
     : 0;
-  const [ingredients, setIngredients] = useState<IngredientRow[]>(() => [
-    emptyIngredient("first-ingredient"),
-  ]);
-  const [steps, setSteps] = useState<StepRow[]>(() => [
-    emptyStep("first-step"),
-  ]);
   /** The problem the last Save found; it shows only while that field still breaks its rule. */
   const [savedProblem, setProblem] = useState<Problem | null>(null);
-  const current =
-    savedProblem === null
-      ? null
-      : firstProblem(name, servings, ingredients, steps);
+  const current = savedProblem === null ? null : firstProblem(draft);
   const problem = current?.field === savedProblem?.field ? current : null;
   const [failure, setFailure] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  /** The chef is writing: the form is locked (spec 0008 R10). */
+  const [drafting, setDrafting] = useState(false);
+  /** The form before and after the chef's last reply, for one step of Undo. */
+  const [undo, setUndo] = useState<{
+    before: MealFormDraft;
+    after: MealFormDraft;
+  } | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
 
   // The field to focus once the next render is on screen: a new row, or the first broken field.
@@ -181,16 +160,83 @@ export default function MealForm({ foods }: { foods: Food[] }) {
     focusNext.current = field;
   }
 
+  const setName = (value: string) => setDraft((d) => ({ ...d, name: value }));
+  const setServings = (value: string) =>
+    setDraft((d) => ({ ...d, servings: value }));
+  const setIngredients = (update: (rows: IngredientRow[]) => IngredientRow[]) =>
+    setDraft((d) => ({ ...d, ingredients: update(d.ingredients) }));
+  const setSteps = (update: (rows: StepRow[]) => StepRow[]) =>
+    setDraft((d) => ({ ...d, steps: update(d.steps) }));
+
   function updateIngredient(key: string, change: Partial<IngredientRow>) {
     setIngredients((rows) =>
       rows.map((row) => (row.key === key ? { ...row, ...change } : row)),
     );
   }
 
+  /**
+   * A Food picked or added for a row. For a name the chef wrote, its quantity is resolved for that Food
+   * (spec 0008 R12), and other rows waiting for the same name take it too.
+   */
+  function pickFood(key: string, food: Food | null) {
+    setIngredients((rows) => {
+      const waiting = rows.find((row) => row.key === key)?.pending ?? null;
+      const same = (row: IngredientRow) =>
+        waiting !== null &&
+        row.food === null &&
+        row.pending?.toLowerCase() === waiting.toLowerCase();
+      return rows.map((row) => {
+        if (row.key === key) {
+          if (food === null) return { ...row, food: null, measureId: null };
+          const quantity =
+            row.pending === null
+              ? { amount: row.amount, measureId: null }
+              : resolveQuantity(food, row);
+          return {
+            ...row,
+            ...quantity,
+            food,
+            pending: null,
+            unit: null,
+            metric: null,
+          };
+        }
+        if (food !== null && same(row)) {
+          // A new key, so its picker starts again with the Food's name.
+          return {
+            ...row,
+            ...resolveQuantity(food, row),
+            key: newKey(),
+            food,
+            pending: null,
+            unit: null,
+            metric: null,
+          };
+        }
+        return row;
+      });
+    });
+  }
+
+  function drafted(reply: DraftReply) {
+    const after = fromReply(reply, catalog);
+    setUndo({ before: draft, after });
+    setDraft(after);
+    setProblem(null);
+    setFailure(null);
+  }
+
+  function startOver() {
+    clear();
+    setUndo(null);
+    setProblem(null);
+    setFailure(null);
+  }
+
   async function save(event: React.FormEvent) {
     event.preventDefault();
     if (saving) return;
-    const found = firstProblem(name, servings, ingredients, steps);
+    const found = firstProblem(draft);
     setProblem(found);
     setFailure(null);
     if (found !== null) {
@@ -211,6 +257,7 @@ export default function MealForm({ foods }: { foods: Food[] }) {
     setSaving(true);
     const result = await addMeal(meal);
     if (result.kind === "added") {
+      clear();
       try {
         await mealAdded();
       } catch {
@@ -245,7 +292,7 @@ export default function MealForm({ foods }: { foods: Food[] }) {
       ref={formRef}
       onSubmit={save}
       noValidate
-      aria-label="Add a meal"
+      aria-label="Add a recipe"
       className="fade-in max-w-xl pb-16"
     >
       <div className="bg-background sticky top-0 z-30 -mx-6 px-6 pt-[calc(1rem+env(safe-area-inset-top))] pb-4 sm:-mx-10 sm:px-10 sm:pt-6 md:mx-0 md:px-0 md:pt-8">
@@ -258,9 +305,23 @@ export default function MealForm({ foods }: { foods: Food[] }) {
           Meals
         </button>
         <h2 className="text-2xl leading-snug font-medium tracking-tight text-balance md:flex md:min-h-10 md:items-center">
-          Add a meal
+          Add a recipe
         </h2>
       </div>
+
+      <DraftChef
+        blank={isBlank(draft)}
+        request={() => toRequest(draft)}
+        busy={drafting}
+        onBusy={setDrafting}
+        onDrafted={drafted}
+        canUndo={undo !== null && draft === undo.after}
+        onUndo={() => {
+          if (undo !== null) setDraft(undo.before);
+          setUndo(null);
+        }}
+        onStartOver={startOver}
+      />
 
       {failure !== null && (
         <p role="alert" className="text-problem mt-2 text-base">
@@ -268,7 +329,7 @@ export default function MealForm({ foods }: { foods: Food[] }) {
         </p>
       )}
 
-      <div className="mt-6 space-y-8">
+      <fieldset disabled={drafting} className="mt-6 min-w-0 space-y-8">
         <div>
           <label htmlFor="meal-name" className={label}>
             Name
@@ -348,10 +409,9 @@ export default function MealForm({ foods }: { foods: Food[] }) {
                     label={`Ingredient ${index + 1}`}
                     foods={catalog}
                     food={row.food}
+                    pending={row.pending}
                     describedBy={describedBy(`food-${row.key}`)}
-                    onPick={(food) =>
-                      updateIngredient(row.key, { food, measureId: null })
-                    }
+                    onPick={(food) => pickFood(row.key, food)}
                     onAdded={(food) =>
                       setCatalog((list) =>
                         [...list, food].sort((a, b) =>
@@ -388,7 +448,10 @@ export default function MealForm({ foods }: { foods: Food[] }) {
                     aria-label={`Ingredient ${index + 1}: unit`}
                     className="w-16 shrink-0 border-b border-neutral-300 bg-transparent py-2 text-base outline-none focus:border-neutral-900 disabled:text-neutral-400 sm:w-24"
                   >
-                    <option value="">{row.food?.unit ?? "g"}</option>
+                    {/* A pending Food shows the unit the chef wrote until it is added. */}
+                    <option value="">
+                      {row.food?.unit ?? row.unit ?? "g"}
+                    </option>
                     {row.food?.measures.map((measure) => (
                       <option key={measure.id} value={measure.id}>
                         {measure.name}
@@ -505,7 +568,7 @@ export default function MealForm({ foods }: { foods: Food[] }) {
         >
           {saving ? "Saving…" : "Save"}
         </button>
-      </div>
+      </fieldset>
     </form>
   );
 }

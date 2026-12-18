@@ -65,7 +65,7 @@ const names = () =>
   screen
     .queryAllByRole("link")
     .map((link) => link.textContent)
-    .filter((name) => name !== "+ Add a meal");
+    .filter((name) => name !== "+ Add a recipe");
 
 describe("MealList", () => {
   it("lists the Meals as links and marks the shown one", () => {
@@ -88,13 +88,13 @@ describe("MealList", () => {
     renderList();
 
     const links = screen.getAllByRole("link");
-    expect(links.at(-1)).toHaveTextContent("+ Add a meal");
+    expect(links.at(-1)).toHaveTextContent("+ Add a recipe");
     expect(links.at(-1)).toHaveAttribute("href", "/meals/new");
 
     fireEvent.change(screen.getByRole("searchbox"), {
       target: { value: "oats" },
     });
-    expect(screen.queryByRole("link", { name: "+ Add a meal" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "+ Add a recipe" })).toBeNull();
   });
 
   it("filters by name, ignoring case", () => {

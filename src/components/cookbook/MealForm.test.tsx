@@ -1,10 +1,18 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
-import type { Food } from "@/lib/foods";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { draftMeal, type DraftResult } from "@/lib/chef";
+import { addFood, type Food } from "@/lib/foods";
 import { addMeal } from "@/lib/meals";
 import { mealAdded } from "@/lib/revalidate";
 import { CookbookContext } from "./Cookbook";
-import MealForm, { amountTyped, parseAmount } from "./MealForm";
+import MealForm from "./MealForm";
+import { forgetLoadedDraft } from "./useMealDraft";
 
 const push = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
@@ -13,6 +21,14 @@ vi.mock("@/lib/meals", async (importOriginal) => ({
   addMeal: vi.fn(),
 }));
 vi.mock("@/lib/revalidate", () => ({ mealAdded: vi.fn() }));
+vi.mock("@/lib/chef", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/chef")>()),
+  draftMeal: vi.fn(),
+}));
+vi.mock("@/lib/foods", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/foods")>()),
+  addFood: vi.fn(),
+}));
 
 const FOODS: Food[] = [
   {
@@ -24,7 +40,14 @@ const FOODS: Food[] = [
   { id: "butter", name: "Butter", unit: "g", measures: [] },
 ];
 
+beforeEach(() => {
+  localStorage.clear();
+  forgetLoadedDraft();
+});
+
 afterEach(() => {
+  vi.mocked(draftMeal).mockReset();
+  vi.mocked(addFood).mockReset();
   vi.mocked(addMeal).mockReset();
   vi.mocked(mealAdded).mockReset();
   push.mockReset();
@@ -256,30 +279,233 @@ describe("MealForm", () => {
   });
 });
 
-describe("amountTyped", () => {
-  it.each([
-    ["12", "12"],
-    ["1,5", "1,5"],
-    ["2 eggs", "2"],
-    ["1.5.2", "1.52"],
-    ["abc", ""],
-    ["-3", "3"],
-  ])("keeps %j as %j", (typed, kept) => {
-    expect(amountTyped(typed)).toBe(kept);
-  });
-});
+const OATS: Food = {
+  id: "oats",
+  name: "Oats",
+  unit: "g",
+  measures: [{ id: "m-tbsp", name: "tablespoon", amount: 8 }],
+};
 
-describe("parseAmount", () => {
-  it.each([
-    ["2", 2],
-    ["10,5", 10.5],
-    [" 0.25 ", 0.25],
-    [".5", 0.5],
-  ])("reads %j as %d", (text, amount) => {
-    expect(parseAmount(text)).toBe(amount);
+const PANCAKES = {
+  kind: "drafted",
+  message: "Filled in pancakes.",
+  draft: {
+    name: "Pancakes",
+    servings: null,
+    ingredients: [
+      {
+        food: "Egg",
+        foodId: "egg",
+        amount: 2,
+        unit: "egg",
+        measureId: "m-egg",
+        metric: null,
+      },
+      {
+        food: "Oats",
+        foodId: null,
+        amount: 4,
+        unit: "tablespoon",
+        measureId: null,
+        metric: { amount: 32, unit: "g" },
+      },
+      {
+        food: "oats",
+        foodId: null,
+        amount: 1,
+        unit: "cup",
+        measureId: null,
+        metric: { amount: 90, unit: "g" },
+      },
+    ],
+    steps: ["Whisk.", "Fry."],
+  },
+} satisfies DraftResult;
+
+async function tellTheChef(text: string, result: DraftResult = PANCAKES) {
+  vi.mocked(draftMeal).mockResolvedValueOnce(result);
+  const field = screen.getByRole("textbox", { name: "Tell the chef" });
+  fireEvent.change(field, { target: { value: text } });
+  await act(async () => {
+    fireEvent.keyDown(field, { key: "Enter" });
+  });
+}
+
+const valueOf = (name: string) =>
+  (screen.getByRole("textbox", { name }) as HTMLInputElement).value;
+const unitOf = (row: number) =>
+  (
+    screen.getByRole("combobox", {
+      name: `Ingredient ${row}: unit`,
+    }) as HTMLSelectElement
+  ).value;
+
+describe("MealForm with the chef", () => {
+  it("fills the form from the chef's draft, an unmatched Food waiting to be added", async () => {
+    renderForm();
+
+    await tellTheChef("pancakes: 2 eggs, 4 tbsp oats, a cup of oats");
+
+    expect(draftMeal).toHaveBeenCalledWith(
+      "pancakes: 2 eggs, 4 tbsp oats, a cup of oats",
+      { name: null, servings: null, ingredients: [], steps: [] },
+    );
+    expect(valueOf("Name")).toBe("Pancakes");
+    expect(valueOf("Servings")).toBe("");
+    expect(screen.getByRole("combobox", { name: "Ingredient 1" })).toHaveValue(
+      "Egg",
+    );
+    expect(valueOf("Ingredient 1: quantity")).toBe("2");
+    expect(unitOf(1)).toBe("m-egg");
+    expect(screen.getByRole("combobox", { name: "Ingredient 2" })).toHaveValue(
+      "Oats",
+    );
+    expect(valueOf("Ingredient 2: quantity")).toBe("4");
+    expect(valueOf("Step 2")).toBe("Fry.");
+    expect(screen.getByText("Filled in pancakes.")).toBeInTheDocument();
   });
 
-  it.each(["", "lots", "1e3", "-1", "1,5,0"])("refuses %j", (text) => {
-    expect(parseAmount(text)).toBeNaN();
+  it("gives an added Food the quantity the chef wrote, to every row waiting for it", async () => {
+    vi.mocked(addFood).mockResolvedValue({
+      kind: "food",
+      food: OATS,
+      per100: {
+        energy: 379,
+        protein: 13,
+        carbohydrate: 60,
+        sugar: 1,
+        fat: 7,
+        fibre: 10,
+      },
+      created: true,
+    });
+    renderForm();
+    await tellTheChef("pancakes");
+
+    await act(async () => {
+      fireEvent.click(
+        screen.getAllByRole("button", { name: "Add “Oats” as a new food" })[0],
+      );
+    });
+
+    expect(addFood).toHaveBeenCalledTimes(1);
+    expect(valueOf("Ingredient 2: quantity")).toBe("4");
+    expect(unitOf(2)).toBe("m-tbsp");
+    expect(screen.getByRole("combobox", { name: "Ingredient 3" })).toHaveValue(
+      "Oats",
+    );
+    expect(valueOf("Ingredient 3: quantity")).toBe("90");
+    expect(unitOf(3)).toBe("");
+    expect(
+      screen.queryByRole("button", { name: /as a new food/ }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("sends the whole form with a change, hand edits included", async () => {
+    renderForm();
+    await tellTheChef("pancakes");
+    type("Servings", "4");
+
+    await tellTheChef("you forgot the apple", {
+      kind: "drafted",
+      message: "Added an apple.",
+      draft: { ...PANCAKES.draft, servings: 4 },
+    });
+
+    expect(vi.mocked(draftMeal).mock.calls[1]).toEqual([
+      "you forgot the apple",
+      {
+        name: "Pancakes",
+        servings: 4,
+        ingredients: [
+          { food: "Egg", amount: 2, unit: "egg" },
+          { food: "Oats", amount: 4, unit: "tablespoon" },
+          { food: "oats", amount: 1, unit: "cup" },
+        ],
+        steps: ["Whisk.", "Fry."],
+      },
+    ]);
+  });
+
+  it("puts the form back as it was with Undo, while nothing was changed since", async () => {
+    renderForm();
+    type("Name", "My pancakes");
+    await tellTheChef("pancakes");
+    expect(valueOf("Name")).toBe("Pancakes");
+
+    fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+
+    expect(valueOf("Name")).toBe("My pancakes");
+    expect(
+      screen.queryByRole("button", { name: "Undo" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("offers no Undo once the form is edited after the reply", async () => {
+    renderForm();
+    await tellTheChef("pancakes");
+
+    type("Name", "Better pancakes");
+
+    expect(screen.getByText("Filled in pancakes.")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Undo" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("locks the form while the chef works", async () => {
+    vi.mocked(draftMeal).mockReturnValue(new Promise(() => {}));
+    renderForm();
+    const field = screen.getByRole("textbox", { name: "Tell the chef" });
+    fireEvent.change(field, { target: { value: "pancakes" } });
+
+    await act(async () => {
+      fireEvent.keyDown(field, { key: "Enter" });
+    });
+
+    expect(screen.getByRole("textbox", { name: "Name" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
+  });
+
+  it("keeps the form across a reload, and Start over clears it", async () => {
+    const first = renderForm();
+    await tellTheChef("pancakes");
+    first.unmount();
+
+    forgetLoadedDraft();
+    renderForm();
+    expect(valueOf("Name")).toBe("Pancakes");
+    expect(screen.getByRole("combobox", { name: "Ingredient 2" })).toHaveValue(
+      "Oats",
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Start over" }));
+
+    expect(valueOf("Name")).toBe("");
+    expect(localStorage.getItem("pinch.meal.draft")).toBeNull();
+  });
+
+  it("forgets the form once the Meal is saved", async () => {
+    vi.mocked(addMeal).mockResolvedValue({ kind: "added", id: "new-id" });
+    renderForm();
+    fillScrambledEggs();
+    expect(localStorage.getItem("pinch.meal.draft")).not.toBeNull();
+
+    save();
+
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/meals/new-id"));
+    expect(localStorage.getItem("pinch.meal.draft")).toBeNull();
+  });
+
+  it("points Save to a Food still waiting to be added", async () => {
+    renderForm();
+    await tellTheChef("pancakes");
+    type("Servings", "2");
+
+    save();
+
+    const picker = screen.getByRole("combobox", { name: "Ingredient 2" });
+    expect(picker).toHaveAccessibleDescription("Pick a food.");
+    expect(picker).toHaveFocus();
   });
 });

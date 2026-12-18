@@ -34,7 +34,9 @@ function per100Line(per100: Per100, unit: string): string {
 
 /**
  * An Ingredient's Food (spec 0007 R9, R10): a combobox that filters the catalog as you type, its last
- * option adding what was typed as a new Food, whose nutrition the chef estimates on the server.
+ * option adding what was typed as a new Food, whose nutrition the chef estimates on the server. A name the
+ * chef wrote that the catalog lacks (`pending`, spec 0008 R12) starts in the field, its new-food option ready
+ * under it as one tap.
  */
 export default function FoodPicker({
   foods,
@@ -44,9 +46,12 @@ export default function FoodPicker({
   id,
   label,
   describedBy,
+  pending = null,
 }: {
   foods: Food[];
   food: Food | null;
+  /** A Food's name waiting to be added, shown until the person picks or adds one. */
+  pending?: string | null;
   /** A Food was chosen, or (null) the text no longer names one. */
   onPick: (food: Food | null) => void;
   /** The chef added a Food to the catalog. */
@@ -56,7 +61,7 @@ export default function FoodPicker({
   describedBy?: string;
 }) {
   const listId = useId();
-  const [text, setText] = useState(food?.name ?? "");
+  const [text, setText] = useState(food?.name ?? pending ?? "");
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const [status, setStatus] = useState<Status>({ kind: "idle" });
@@ -75,6 +80,15 @@ export default function FoodPicker({
       : []),
   ];
   const shown = open && status.kind !== "weighing" && options.length > 0;
+  const ready =
+    pending !== null &&
+    food === null &&
+    !open &&
+    status.kind === "idle" &&
+    text === pending &&
+    !exact &&
+    typed !== "" &&
+    typed.length <= MAX_FOOD_NAME;
 
   async function choose(option: Option) {
     setOpen(false);
@@ -193,6 +207,15 @@ export default function FoodPicker({
           </li>
         ))}
       </ul>
+      {ready && (
+        <button
+          type="button"
+          onClick={() => void choose({ kind: "new", name: typed })}
+          className="mt-1 text-left text-sm text-neutral-500 underline decoration-neutral-300 underline-offset-4 hover:text-neutral-900 focus-visible:text-neutral-900 focus-visible:outline-none"
+        >
+          Add “{typed}” as a new food
+        </button>
+      )}
       {note !== null && (
         <p role="status" className="mt-1 text-sm text-neutral-500">
           {note}
