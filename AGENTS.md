@@ -20,8 +20,10 @@ in the meta repo.
   the look changes. The look is still provisional.
 - **App** — `/` is the cookbook.
   `src/app/(cookbook)/layout.tsx` fetches the Meal list and renders `components/cookbook/Cookbook` (list
-  column, detail pane, the chosen tab kept across Meals); `(cookbook)/page.tsx` shows the first Meal,
-  `(cookbook)/meals/[id]/page.tsx` the chosen one, rendered on first visit (`generateStaticParams` → `[]`).
+  column, detail pane, the chosen tab kept across Meals); `(cookbook)/page.tsx` shows the chef's welcome
+  (`ChefWelcome`, [spec 0002](docs/specs/0002-chef-invitations.md); on phones `MealList` shows it above
+  the list), `(cookbook)/meals/[id]/page.tsx` the chosen Meal, rendered on first visit
+  (`generateStaticParams` → `[]`).
   `src/lib/meals.ts` fetches server side with `revalidate: 3600`; a `404` is `notFound()`, any other
   failure throws and is never cached, so the last good page keeps being served. With no good page, the root
   `src/app/error.tsx` shows "Meals are unavailable right now". A Vercel build that can't reach the backend
@@ -32,8 +34,8 @@ in the meta repo.
   `${NEXT_PUBLIC_API_URL}/api/chef` (default `http://localhost:8000`; on Vercel `https://api.pinchapp.fyi`
   for Production and Preview, inlined at build time, so a change needs a Redeploy) and returns `reply`,
   `resting` (429) or `off` (anything else, no network, 45 s timeout); unknown Action types are dropped.
-  `MealList` holds the hat (`ChefHat`), the hint card (`localStorage` `pinch.chefAsked`), the "Ask the
-  chef" row and the reply line; the chef's result lives in page state only. `useRecorder` records WebM or
+  `MealList` holds the hat (`ChefHat`), the "Ask the chef" row and the reply line; the chef's result
+  lives in page state only. `useRecorder` records WebM or
   MP4 (Safari), 15 s at most, and gives an `AnalyserNode` that `VoiceDots` reads. While listening, a click
   outside the hat (not a touch) sends and is swallowed; Esc cancels. From md up at `/`, `Cookbook` moves to
   the chef's first find with `router.replace`. Tests mock `askChef`; recording is checked by hand.

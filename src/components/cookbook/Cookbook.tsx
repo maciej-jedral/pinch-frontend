@@ -26,8 +26,8 @@ export function useCookbook(): CookbookState {
 }
 
 /**
- * From md up: the list in a narrow left column that scrolls on its own, the chosen Meal (or the first)
- * beside it. Below md: the list alone at "/", the Meal alone at "/meals/{id}".
+ * From md up: the list in a narrow left column that scrolls on its own, the chosen Meal (at "/", the
+ * chef's welcome) beside it. Below md: the list with the welcome at "/", the Meal alone at "/meals/{id}".
  */
 export default function Cookbook({
   meals,
@@ -74,8 +74,9 @@ export default function Cookbook({
           <Wordmark />
           <MealList
             meals={meals}
-            shownId={openId ?? meals[0]?.id ?? null}
+            shownId={openId}
             mealOpen={openId !== null}
+            welcome={openId === null}
             onOpen={() => {
               if (openId === null) openedFromList.current = true;
             }}

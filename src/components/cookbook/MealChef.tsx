@@ -193,10 +193,19 @@ export default function MealChef({ mealId }: { mealId: string }) {
               <VoiceDots analyser={recorder.analyser} />
               <span className="sr-only">Listening…</span>
             </>
-          ) : (
-            (note ??
-            (last === undefined ? "Tap the hat and ask about this meal" : null))
-          )}
+          ) : note !== null ? (
+            note
+          ) : last === undefined ? (
+            // The hat is the control for the keyboard and screen readers; the words are a bigger target.
+            <button
+              type="button"
+              tabIndex={-1}
+              onClick={tapHat}
+              className="text-left hover:text-neutral-900"
+            >
+              Missing an ingredient? Unsure of a step? Ask the chef.
+            </button>
+          ) : null}
         </div>
         {exchanges.length > 0 && (
           <button
