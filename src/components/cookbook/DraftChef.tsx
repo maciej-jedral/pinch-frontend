@@ -1,0 +1,230 @@
+"use client";
+
+import { useEffect, useEffectEvent, useRef, useState } from "react";
+import {
+  draftMeal,
+  MAX_CHANGE_LENGTH,
+  MAX_RECIPE_LENGTH,
+  type DraftReply,
+  type DraftRequest,
+} from "@/lib/chef";
+import ChefHat from "./ChefHat";
+import PotSpinner from "./PotSpinner";
+import { useRecorder } from "./useRecorder";
+import VoiceDots from "./VoiceDots";
+
+/** Reading out a recipe takes longer than a search (spec 0008). */
+export const MAX_DRAFT_RECORDING_MS = 60_000;
+
+const quiet =
+  "text-sm text-neutral-500 underline decoration-neutral-300 underline-offset-4 hover:text-neutral-900 focus-visible:text-neutral-900 focus-visible:outline-none";
+
+/**
+ * The chef on the add-a-Meal form (spec 0008 R9–R11, R15): one line with the hat and a growing text
+ * field. An empty form takes a whole recipe, typed, pasted or spoken; a filled one takes short changes.
+ * The chef's reply replaces the form (the parent's job); its sentence shows here with Undo.
+ */
+export default function DraftChef({
+  blank,
+  request,
+  busy,
+  onBusy,
+  onDrafted,
+  canUndo,
+  onUndo,
+  onStartOver,
+}: {
+  /** Nothing filled in yet: the chef takes a whole recipe. */
+  blank: boolean;
+  /** The form as the chef reads it, at the moment of asking. */
+  request: () => DraftRequest;
+  busy: boolean;
+  onBusy: (busy: boolean) => void;
+  onDrafted: (draft: DraftReply) => void;
+  /** The form is still as the last reply left it. */
+  canUndo: boolean;
+  onUndo: () => void;
+  onStartOver: () => void;
+}) {
+  const [text, setText] = useState("");
+  const [message, setMessage] = useState<string | null>(null);
+  const [note, setNote] = useState<string | null>(null);
+  const hatRef = useRef<HTMLButtonElement>(null);
+
+  const tooLong = !blank && text.trim().length > MAX_CHANGE_LENGTH;
+
+  async function ask(words: string | Blob) {
+    onBusy(true);
+    setNote(null);
+    const result = await draftMeal(words, request());
+    onBusy(false);
+    if (result.kind === "drafted") {
+      onDrafted(result.draft);
+      setMessage(result.message);
+      if (typeof words === "string") setText("");
+      return;
+    }
+    setNote(
+      result.kind === "nothingHeard"
+        ? "I didn’t catch that"
+        : result.kind === "tooMany"
+          ? "The chef is resting, try again later"
+          : "The chef is off today",
+    );
+  }
+
+  const recorder = useRecorder({
+    onRecorded: (audio) => void ask(audio),
+    onRefused: () => setNote("Microphone access is off"),
+    maxMs: MAX_DRAFT_RECORDING_MS,
+  });
+
+  function tapHat() {
+    if (recorder.listening) {
+      recorder.stop();
+      return;
+    }
+    if (busy) return;
+    setNote(null);
+    void recorder.start();
+  }
+
+  function onKeyDown(event: React.KeyboardEvent<HTMLTextAreaElement>) {
+    if (
+      event.key !== "Enter" ||
+      event.shiftKey ||
+      event.nativeEvent.isComposing
+    ) {
+      return;
+    }
+    event.preventDefault();
+    const words = text.trim();
+    if (words === "" || tooLong || busy) return;
+    void ask(words);
+  }
+
+  /** The text stays: a recipe pasted onto a filled form can be sent once it is cleared. */
+  function startOver() {
+    setMessage(null);
+    setNote(null);
+    onStartOver();
+  }
+
+  // As in search: while listening, a click anywhere else sends what was said and does nothing else;
+  // Esc throws it away.
+  const sendRecording = useEffectEvent(() => recorder.stop());
+  const cancelRecording = useEffectEvent(() => recorder.cancel());
+  useEffect(() => {
+    if (!recorder.listening) return;
+    function onClick(event: MouseEvent) {
+      if (hatRef.current?.contains(event.target as Node)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      sendRecording();
+    }
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") cancelRecording();
+    }
+    document.addEventListener("click", onClick, true);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("click", onClick, true);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [recorder.listening]);
+
+  const said = tooLong ? "Start over to paste another recipe" : note;
+
+  return (
+    <section aria-label="The chef" aria-busy={busy} className="space-y-1">
+      <div className="flex items-start gap-3 border-b border-neutral-300 focus-within:border-neutral-900">
+        {busy ? (
+          <span className="-ml-1 shrink-0 p-1 text-neutral-500">
+            <PotSpinner className="size-9" />
+            <span className="sr-only">The chef is writing…</span>
+          </span>
+        ) : (
+          <button
+            ref={hatRef}
+            type="button"
+            onClick={tapHat}
+            aria-label="Tell the chef"
+            aria-pressed={recorder.listening}
+            className={`-ml-1 shrink-0 p-1 focus-visible:outline-none ${
+              recorder.listening
+                ? "text-brand"
+                : "text-neutral-400 hover:text-neutral-900 focus-visible:text-neutral-900"
+            }`}
+          >
+            <ChefHat
+              state={recorder.listening ? "listening" : "rest"}
+              className="size-9"
+            />
+          </button>
+        )}
+        <div className="relative min-w-0 flex-1 self-center">
+          {recorder.listening ? (
+            <div role="status" className="min-h-10 py-2">
+              <VoiceDots analyser={recorder.analyser} />
+              <span className="sr-only">Listening…</span>
+            </div>
+          ) : (
+            <textarea
+              rows={1}
+              value={text}
+              disabled={busy}
+              maxLength={blank ? MAX_RECIPE_LENGTH : undefined}
+              placeholder={
+                blank
+                  ? "Tell the chef the recipe, or paste it"
+                  : "Tell the chef what to change"
+              }
+              onChange={(event) => {
+                setText(event.target.value);
+                setNote(null);
+              }}
+              onKeyDown={onKeyDown}
+              aria-label="Tell the chef"
+              aria-invalid={tooLong}
+              className="field-sizing-content max-h-60 w-full resize-none bg-transparent py-2 text-base leading-relaxed outline-none placeholder:text-neutral-400 disabled:text-neutral-500"
+            />
+          )}
+        </div>
+      </div>
+      <div
+        role="status"
+        className="flex min-h-6 items-baseline gap-3 text-sm text-neutral-500"
+      >
+        <p className="min-w-0 flex-1">
+          {said ?? message}
+          {said === null && message !== null && canUndo && (
+            <>
+              {" "}
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => {
+                  setMessage(null);
+                  onUndo();
+                }}
+                className={quiet}
+              >
+                Undo
+              </button>
+            </>
+          )}
+        </p>
+        {!blank && (
+          <button
+            type="button"
+            disabled={busy}
+            onClick={startOver}
+            className={`${quiet} shrink-0`}
+          >
+            Start over
+          </button>
+        )}
+      </div>
+    </section>
+  );
+}

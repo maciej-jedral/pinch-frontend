@@ -69,10 +69,27 @@ button {
   }
 }
 
+/* While the chef writes a Meal Draft, the spoon in the pot stirs, pivoting where it meets the rim. */
+.pot-stir {
+  transform-box: view-box;
+  transform-origin: 16.5px 15px;
+  animation: pot-stir 1.4s ease-in-out infinite alternate;
+}
+
+@keyframes pot-stir {
+  from {
+    transform: rotate(-28deg);
+  }
+  to {
+    transform: rotate(8deg);
+  }
+}
+
 /* Reduced motion: no fade, the dots stand still and the hat only changes colour. */
 @media (prefers-reduced-motion: reduce) {
   .fade-in,
-  .voice-wave {
+  .voice-wave,
+  .pot-stir {
     animation: none;
   }
   .voice-level {

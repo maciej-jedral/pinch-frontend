@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
-/** A recording stops by itself after this long and is sent. */
+/** A recording stops by itself after this long and is sent, unless `maxMs` says otherwise. */
 export const MAX_RECORDING_MS = 15_000;
 
 type Session = {
@@ -34,9 +34,12 @@ function recordingType(): string {
 export function useRecorder({
   onRecorded,
   onRefused,
+  maxMs = MAX_RECORDING_MS,
 }: {
   onRecorded: (audio: Blob) => void;
   onRefused: () => void;
+  /** How long a recording may last before it is sent by itself. */
+  maxMs?: number;
 }) {
   const [listening, setListening] = useState(false);
   const [analyser, setAnalyser] = useState<AnalyserNode | null>(null);
@@ -126,7 +129,7 @@ export function useRecorder({
     }
 
     recorder.start();
-    current.timer = setTimeout(() => end(true), MAX_RECORDING_MS);
+    current.timer = setTimeout(() => end(true), maxMs);
   }
 
   // Leaving the page throws the recording away.

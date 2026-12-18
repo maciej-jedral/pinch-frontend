@@ -27,9 +27,11 @@ const GARLIC: Food = { id: "9", name: "Garlic", unit: "g", measures: [] };
 function Picker({
   onPick = vi.fn(),
   onAdded = vi.fn(),
+  pending,
 }: {
   onPick?: (food: Food | null) => void;
   onAdded?: (food: Food) => void;
+  pending?: string;
 }) {
   const [food, setFood] = useState<Food | null>(null);
   return (
@@ -43,6 +45,7 @@ function Picker({
       onAdded={onAdded}
       id="food"
       label="Ingredient 1"
+      pending={pending}
     />
   );
 }
@@ -192,5 +195,38 @@ describe("FoodPicker", () => {
       ),
     );
     expect(onPick).not.toHaveBeenCalled();
+  });
+
+  it("starts with a pending name and adds it in one tap", async () => {
+    vi.mocked(addFood).mockResolvedValue({
+      kind: "food",
+      food: GARLIC,
+      per100: PER100,
+      created: true,
+    });
+    const onPick = vi.fn();
+    render(<Picker pending="Garlic" onPick={onPick} />);
+    expect(field()).toHaveValue("Garlic");
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Add “Garlic” as a new food" }),
+    );
+
+    await waitFor(() => expect(onPick).toHaveBeenCalledWith(GARLIC));
+    expect(addFood).toHaveBeenCalledWith("Garlic");
+    expect(
+      screen.queryByRole("button", { name: /as a new food/ }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("offers no ready new food once the pending name is changed", () => {
+    render(<Picker pending="Garlic" />);
+
+    type("Mil");
+    fireEvent.blur(field());
+
+    expect(
+      screen.queryByRole("button", { name: /as a new food/ }),
+    ).not.toBeInTheDocument();
   });
 });
