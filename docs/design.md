@@ -84,8 +84,8 @@ Geist Sans (`font-sans`), two weights: normal and `font-medium`.
   _Fill the form_ (or _Send_) under it; the chef's one-line reply sits there afterwards, with a quiet
   _Undo_, and _Start over_ on the right while the form has something. The field grows with the text up to
   240 px, then scrolls with a thin scrollbar.
-- **The ways to add a Meal**: "+ Add your own meal", a third, 14 px grey line under the chef's welcome
-  from `md` up, and "+ Add a meal", the last row of the full list, in the list's style.
+- **The ways to add a Meal**: "+ Add your own recipe", a third, 14 px grey line under the chef's welcome
+  from `md` up, and "+ Add a recipe", the last row of the full list, in the list's style.
 - **The invitation** beside the hat on a Meal's page: "Missing an ingredient? Unsure of a step? Ask the
   chef." Tapping it starts listening, like the hat.
 

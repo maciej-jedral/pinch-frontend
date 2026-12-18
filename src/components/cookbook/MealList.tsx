@@ -315,7 +315,7 @@ export default function MealList({
               aria-current={adding ? "page" : undefined}
               className={`block w-full py-4 text-left text-lg leading-snug tracking-tight focus-visible:underline focus-visible:outline-none md:py-1.5 md:text-base md:tracking-normal ${adding ? "" : "text-neutral-500 hover:text-neutral-900 focus-visible:text-neutral-900"}`}
             >
-              + Add a meal
+              + Add a recipe
             </Link>
           </li>
         )}

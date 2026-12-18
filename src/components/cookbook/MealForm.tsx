@@ -292,7 +292,7 @@ export default function MealForm({ foods }: { foods: Food[] }) {
       ref={formRef}
       onSubmit={save}
       noValidate
-      aria-label="Add a meal"
+      aria-label="Add a recipe"
       className="fade-in max-w-xl pb-16"
     >
       <div className="bg-background sticky top-0 z-30 -mx-6 px-6 pt-[calc(1rem+env(safe-area-inset-top))] pb-4 sm:-mx-10 sm:px-10 sm:pt-6 md:mx-0 md:px-0 md:pt-8">
@@ -305,7 +305,7 @@ export default function MealForm({ foods }: { foods: Food[] }) {
           Meals
         </button>
         <h2 className="text-2xl leading-snug font-medium tracking-tight text-balance md:flex md:min-h-10 md:items-center">
-          Add a meal
+          Add a recipe
         </h2>
       </div>
 
