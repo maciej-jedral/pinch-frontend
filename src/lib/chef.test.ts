@@ -32,6 +32,7 @@ describe("askChef", () => {
         heard: "chcę spaghetti",
         actions: [{ type: "searchMeals", mealIds: ["3"] }],
         message: null,
+        language: null,
       },
     });
     const [url, init] = fetch.mock.calls[0];
@@ -83,8 +84,70 @@ describe("askChef", () => {
         heard: "set a timer",
         actions: [{ type: "searchMeals", mealIds: ["1"] }],
         message: null,
+        language: null,
       },
     });
+  });
+
+  it("sends the Meal and the Conversation with typed words", async () => {
+    const fetch = respond(200, {
+      heard: "and then?",
+      actions: [],
+      message: "Stir it in off the heat.",
+      language: "en",
+    });
+    const history = [{ heard: "how many eggs?", message: "Two." }];
+
+    const result = await askChef("and then?", { mealId: "3", history });
+
+    expect(fetch.mock.calls[0][1].body).toBe(
+      JSON.stringify({ text: "and then?", mealId: "3", history }),
+    );
+    expect(result).toEqual({
+      kind: "reply",
+      reply: {
+        heard: "and then?",
+        actions: [],
+        message: "Stir it in off the heat.",
+        language: "en",
+      },
+    });
+  });
+
+  it("sends the Meal and the Conversation as form fields with a recording", async () => {
+    const fetch = respond(200, { heard: "", actions: [], message: null });
+    const history = [{ heard: "ile jajek?", message: "Dwa." }];
+
+    await askChef(new Blob(["…"], { type: "audio/webm" }), {
+      mealId: "3",
+      history,
+    });
+
+    const form = fetch.mock.calls[0][1].body as FormData;
+    expect(form.get("mealId")).toBe("3");
+    expect(form.get("history")).toBe(JSON.stringify(history));
+  });
+
+  it("sends only the latest 20 Exchanges", async () => {
+    const fetch = respond(200, { heard: "", actions: [], message: null });
+    const history = Array.from({ length: 25 }, (_, i) => ({
+      heard: `q${i}`,
+      message: `a${i}`,
+    }));
+
+    await askChef("and then?", { mealId: "3", history });
+
+    const sent = JSON.parse(fetch.mock.calls[0][1].body as string);
+    expect(sent.history).toHaveLength(20);
+    expect(sent.history[0]).toEqual({ heard: "q5", message: "a5" });
+  });
+
+  it("drops a language it has no voice for", async () => {
+    respond(200, { heard: "x", actions: [], message: "Hallo", language: "de" });
+
+    const result = await askChef("x", { mealId: "3", history: [] });
+
+    expect(result.kind === "reply" && result.reply.language).toBeNull();
   });
 
   it("says the chef is resting on 429", async () => {
