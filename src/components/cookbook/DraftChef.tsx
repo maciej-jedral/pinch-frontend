@@ -164,7 +164,7 @@ export default function DraftChef({
             maxLength={blank ? MAX_RECIPE_LENGTH : undefined}
             placeholder={
               blank
-                ? "Skip the form: paste a recipe or tell the chef"
+                ? "Paste a recipe, tell the chef, or fill in below"
                 : "Tell the chef what to change"
             }
             onChange={(event) => {
@@ -209,11 +209,7 @@ export default function DraftChef({
         <p className="min-w-0 flex-1">
           {said === null && text.trim() !== "" && !busy ? (
             // Enter sends too; this is the way for a pasted recipe and for touch.
-            <button
-              type="button"
-              onClick={send}
-              className="mt-1 rounded-md border border-neutral-300 px-3 py-1 text-sm font-medium text-neutral-900 transition-colors hover:border-neutral-900 focus-visible:border-neutral-900 focus-visible:outline-none"
-            >
+            <button type="button" onClick={send} className={quiet}>
               {blank ? "Fill the form" : "Send"}
             </button>
           ) : (

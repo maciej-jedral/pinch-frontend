@@ -92,7 +92,7 @@ describe("DraftChef", () => {
 
     expect(field()).toHaveAttribute(
       "placeholder",
-      "Skip the form: paste a recipe or tell the chef",
+      "Paste a recipe, tell the chef, or fill in below",
     );
     expect(field()).toHaveAttribute("maxLength", "4000");
     expect(
