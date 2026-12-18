@@ -136,10 +136,45 @@ export default function DraftChef({
   const said = tooLong ? "Start over to paste another recipe" : note;
 
   return (
-    <section aria-label="The chef" aria-busy={busy} className="space-y-1">
-      <div className="flex items-start gap-3 border-b border-neutral-300 focus-within:border-neutral-900">
+    <section
+      aria-label="The chef"
+      aria-busy={busy}
+      // From md up, its line sits level with the search field's in the list column.
+      className="space-y-1 md:mt-1"
+    >
+      {/* Built like the search field: the line, and the hat at its right end. */}
+      <div className="relative">
+        {recorder.listening ? (
+          <div
+            role="status"
+            className="flex h-10 items-center border-b border-neutral-900 pr-12"
+          >
+            <VoiceDots analyser={recorder.analyser} />
+            <span className="sr-only">Listening…</span>
+          </div>
+        ) : (
+          <textarea
+            rows={1}
+            value={text}
+            disabled={busy}
+            maxLength={blank ? MAX_RECIPE_LENGTH : undefined}
+            placeholder={
+              blank
+                ? "Tell the chef the recipe, or paste it"
+                : "Tell the chef what to change"
+            }
+            onChange={(event) => {
+              setText(event.target.value);
+              setNote(null);
+            }}
+            onKeyDown={onKeyDown}
+            aria-label="Tell the chef"
+            aria-invalid={tooLong}
+            className="field-sizing-content block max-h-60 min-h-10 w-full resize-none border-b border-neutral-300 bg-transparent py-2 pr-12 text-base leading-6 outline-none placeholder:text-neutral-400 focus:border-neutral-900 disabled:text-neutral-500"
+          />
+        )}
         {busy ? (
-          <span className="-ml-1 shrink-0 p-1 text-neutral-500">
+          <span className="absolute -top-0.5 right-0 p-1 text-neutral-500">
             <PotSpinner className="size-9" />
             <span className="sr-only">The chef is writing…</span>
           </span>
@@ -150,7 +185,7 @@ export default function DraftChef({
             onClick={tapHat}
             aria-label="Tell the chef"
             aria-pressed={recorder.listening}
-            className={`-ml-1 shrink-0 p-1 focus-visible:outline-none ${
+            className={`absolute -top-0.5 right-0 p-1 focus-visible:outline-none ${
               recorder.listening
                 ? "text-brand"
                 : "text-neutral-400 hover:text-neutral-900 focus-visible:text-neutral-900"
@@ -162,34 +197,6 @@ export default function DraftChef({
             />
           </button>
         )}
-        <div className="relative min-w-0 flex-1 self-center">
-          {recorder.listening ? (
-            <div role="status" className="min-h-10 py-2">
-              <VoiceDots analyser={recorder.analyser} />
-              <span className="sr-only">Listening…</span>
-            </div>
-          ) : (
-            <textarea
-              rows={1}
-              value={text}
-              disabled={busy}
-              maxLength={blank ? MAX_RECIPE_LENGTH : undefined}
-              placeholder={
-                blank
-                  ? "Tell the chef the recipe, or paste it"
-                  : "Tell the chef what to change"
-              }
-              onChange={(event) => {
-                setText(event.target.value);
-                setNote(null);
-              }}
-              onKeyDown={onKeyDown}
-              aria-label="Tell the chef"
-              aria-invalid={tooLong}
-              className="field-sizing-content max-h-60 w-full resize-none bg-transparent py-2 text-base leading-relaxed outline-none placeholder:text-neutral-400 disabled:text-neutral-500"
-            />
-          )}
-        </div>
       </div>
       <div
         role="status"
