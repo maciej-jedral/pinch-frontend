@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { askChef } from "./chef";
+import { askChef, draftMeal, type DraftRequest } from "./chef";
 
 function respond(status: number, body: unknown = {}) {
   const fetch = vi.fn().mockResolvedValue(
@@ -184,5 +184,138 @@ describe("askChef", () => {
     respond(200, { hello: "world" });
 
     expect(await askChef("pasta")).toEqual({ kind: "off" });
+  });
+});
+
+const EMPTY: DraftRequest = {
+  name: null,
+  servings: null,
+  ingredients: [],
+  steps: [],
+};
+
+describe("draftMeal", () => {
+  const drafted = {
+    heard: "pancakes",
+    message: "Filled in pancakes.",
+    draft: {
+      name: "Pancakes",
+      servings: 2,
+      ingredients: [
+        {
+          food: "Egg",
+          foodId: "egg",
+          amount: 2,
+          unit: "egg",
+          measureId: "m-egg",
+          metric: null,
+        },
+        {
+          food: "Oat flake",
+          foodId: null,
+          amount: 4,
+          unit: "tablespoon",
+          measureId: null,
+          metric: { amount: 32, unit: "g" },
+        },
+      ],
+      steps: ["Whisk."],
+    },
+  };
+
+  it("sends typed words and the draft as JSON and returns the chef's draft", async () => {
+    const fetch = respond(200, drafted);
+    const draft: DraftRequest = {
+      ...EMPTY,
+      name: "Pancakes",
+      ingredients: [{ food: "Egg", amount: 2, unit: "egg" }],
+    };
+
+    const result = await draftMeal("add oats", draft);
+
+    expect(result).toEqual({
+      kind: "drafted",
+      message: "Filled in pancakes.",
+      draft: drafted.draft,
+    });
+    const [url, init] = fetch.mock.calls[0];
+    expect(url).toBe("http://localhost:8000/api/chef/meal-draft");
+    expect(init.method).toBe("POST");
+    expect(init.headers).toEqual({ "Content-Type": "application/json" });
+    expect(init.body).toBe(JSON.stringify({ text: "add oats", draft }));
+  });
+
+  it("sends a recording with the draft as a JSON string", async () => {
+    const fetch = respond(200, drafted);
+
+    await draftMeal(new Blob(["…"], { type: "audio/mp4" }), EMPTY);
+
+    const init = fetch.mock.calls[0][1];
+    expect(init.headers).toBeUndefined();
+    const form = init.body as FormData;
+    expect((form.get("audio") as File).name).toBe("ask.mp4");
+    expect(form.get("draft")).toBe(JSON.stringify(EMPTY));
+  });
+
+  it("hears nothing in silence", async () => {
+    respond(200, { heard: "", message: null, draft: EMPTY });
+
+    expect(await draftMeal(new Blob(["…"]), EMPTY)).toEqual({
+      kind: "nothingHeard",
+    });
+  });
+
+  it("drops Ingredients without a name and fields of the wrong kind", async () => {
+    respond(200, {
+      heard: "x",
+      message: 7,
+      draft: {
+        name: 3,
+        servings: "2",
+        ingredients: [
+          { food: "" },
+          { food: "Salt", amount: "1", metric: { amount: 1, unit: "cup" } },
+        ],
+        steps: ["Stir.", 4],
+      },
+    });
+
+    expect(await draftMeal("x", EMPTY)).toEqual({
+      kind: "drafted",
+      message: null,
+      draft: {
+        name: null,
+        servings: null,
+        ingredients: [
+          {
+            food: "Salt",
+            foodId: null,
+            amount: null,
+            unit: null,
+            measureId: null,
+            metric: null,
+          },
+        ],
+        steps: ["Stir."],
+      },
+    });
+  });
+
+  it.each([
+    [429, { kind: "tooMany" }],
+    [503, { kind: "off" }],
+    [400, { kind: "off" }],
+  ])("answers %i with %j", async (status, expected) => {
+    respond(status, { error: "…" });
+
+    expect(await draftMeal("x", EMPTY)).toEqual(expected);
+  });
+
+  it("is off without a network or with a reply it can't read", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("offline")));
+    expect(await draftMeal("x", EMPTY)).toEqual({ kind: "off" });
+
+    respond(200, { heard: "x", draft: { ingredients: "egg" } });
+    expect(await draftMeal("x", EMPTY)).toEqual({ kind: "off" });
   });
 });
