@@ -1,3 +1,4 @@
+import Link from "next/link";
 import ChefHat from "./ChefHat";
 
 /** "Tap [hat] and tell the chef.": the hat drawn in the line, sitting on its baseline. */
@@ -12,8 +13,9 @@ function TapTheHat() {
 }
 
 /**
- * What the front page says: the hat is the chef, and you can talk to it (spec 0002). Two centred lines
- * in the detail pane; `inline` is one grey line under the search field, for phones.
+ * What the front page says: the hat is the chef, and you can talk to it (spec 0002), or add a Meal
+ * (spec 0007). Centred lines in the detail pane; `inline` is one grey line under the search field, for
+ * phones, where the list's last row adds a Meal.
  */
 export default function ChefWelcome({
   inline = false,
@@ -34,6 +36,14 @@ export default function ChefWelcome({
       <p className="text-2xl tracking-tight">Not sure what to cook?</p>
       <p className="mt-2 text-base text-neutral-500">
         <TapTheHat />
+      </p>
+      <p className="mt-6 text-sm">
+        <Link
+          href="/meals/new"
+          className="text-neutral-500 hover:text-neutral-900 focus-visible:text-neutral-900 focus-visible:underline focus-visible:outline-none"
+        >
+          + Add your own meal
+        </Link>
       </p>
     </div>
   );

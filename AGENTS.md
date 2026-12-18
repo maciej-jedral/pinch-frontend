@@ -24,13 +24,13 @@ in the meta repo.
   (`ChefWelcome`, [spec 0002](docs/specs/0002-chef-invitations.md); on phones `MealList` shows it as a
   line under the search), `(cookbook)/meals/[id]/page.tsx` the chosen Meal, rendered on first visit
   (`generateStaticParams` → `[]`).
-  `src/lib/meals.ts` fetches server side with `revalidate: 3600`; a `404` is `notFound()`, any other
+  `src/lib/meals.ts` fetches server side with `revalidate: 3600` (the list also tagged `meals`); a `404` is `notFound()`, any other
   failure throws and is never cached, so the last good page keeps being served. With no good page, the root
   `src/app/error.tsx` shows "Meals are unavailable right now". A Vercel build that can't reach the backend
   fails. Formatting lives in `src/lib/format.ts`; the backend does all calculation. Icons, `apple-icon` and
   `manifest.ts` sit at the app root.
-- **The chef** ([spec 0005](../docs/specs/0005-ask-the-chef.md)) — the one browser-side API call:
-  `src/lib/chef.ts` posts typed words (JSON) or a recording (multipart `audio`) to
+- **The chef** ([spec 0005](../docs/specs/0005-ask-the-chef.md)) — a browser-side API call (`API_URL`
+  and timeouts in `src/lib/api.ts`): `src/lib/chef.ts` posts typed words (JSON) or a recording (multipart `audio`) to
   `${NEXT_PUBLIC_API_URL}/api/chef` (default `http://localhost:8000`; on Vercel `https://api.pinchapp.fyi`
   for Production and Preview, inlined at build time, so a change needs a Redeploy) and returns `reply`,
   `resting` (429) or `off` (anything else, no network, 45 s timeout); unknown Action types are dropped.
@@ -47,6 +47,18 @@ in the meta repo.
   unmount). Only the latest Exchange shows, _Earlier (N)_ the rest. `useMealConversation` keeps it per
   Meal in `localStorage` (`pinch.chef.meal.<id>`, dropped 12 h after the last Exchange; × clears).
   `CrossIcon` is the shared ×.
+- **Adding a Meal** ([spec 0007](../docs/specs/0007-add-a-meal.md)) — `(cookbook)/meals/new/page.tsx`
+  loads the catalog server side (`listFoods`, never cached) and renders `MealForm` in the detail pane
+  (`Cookbook` treats `/meals/new` like an open Meal: full screen on phones). The way in: the third line
+  of `ChefWelcome` and the last row of the full `MealList`. Browser side, so the backend's per-IP limits
+  see the visitor: `addFood` (`src/lib/foods.ts`: `food` with `created`, `notFood`, `off`) and
+  `addMeal` (`src/lib/meals.ts`: `added`, `invalid` with the backend's message, `tooMany`, `failed`).
+  `MealForm` checks `MEAL_LIMITS` first and puts one message under the first broken field; failures
+  keep the input. After saving, the server action `mealAdded` (`src/lib/revalidate.ts`) expires the
+  `meals` tag with `updateTag`, then the router opens the new Meal. `FoodPicker` is an ARIA combobox
+  over the catalog whose last option asks the chef for a new Food (its estimate shows read-only).
+  `SortableList` reorders Ingredients and steps: dnd-kit's mouse and touch sensors by the ⋮⋮ handle; the
+  keyboard (Space, ↑/↓, Space or Esc) is handled on the handle itself, with an `aria-live` line.
 - **Tooling** (inside the container): `npm test` (Vitest), `npm run lint`, `npm run typecheck`,
   `npm run format`.
 - **Hosting** — Vercel Hobby via the GitHub integration (push to `main` → prod, PR → preview), functions

@@ -12,6 +12,8 @@ const navigation = vi.hoisted(() => ({
 
 vi.mock("next/navigation", () => ({
   useParams: () => navigation.params,
+  usePathname: () =>
+    navigation.params.id === undefined ? "/" : `/meals/${navigation.params.id}`,
   useRouter: () => ({ back: navigation.back, replace: navigation.replace }),
 }));
 

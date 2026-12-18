@@ -66,6 +66,14 @@ Geist Sans (`font-sans`), two weights: normal and `font-medium`.
   in the line at 1.5 em, on the baseline, in the text's grey (not a button). From `md` up two centred
   lines in the detail pane (24 px, then 16 px grey), centred in its height, and no Meal is marked; on
   phones one 14 px grey line under the search field while nothing is searched or answered.
+- **Forms** (adding a Meal): small grey labels (`text-sm text-neutral-500`) over one-line fields;
+  quiet text controls (`+ Add ingredient`, `+ Add step`, the × to remove a row); **Save** in
+  `font-medium`. A broken rule is one short dark line under its field; a failure to save is one line at
+  the top. A row is moved by a faint `⋮⋮` handle at its left (`neutral-400`, dark while moving). The
+  catalog's options open under the field, edged by a hairline and a soft shadow, the only shadow in
+  Pinch. The chef's estimate for a new Food is one grey line under it.
+- **The ways to add a Meal**: "+ Add your own meal", a third, 14 px grey line under the chef's welcome
+  from `md` up, and "+ Add a meal", the last row of the full list, in the list's style.
 - **The invitation** beside the hat on a Meal's page: "Missing an ingredient? Unsure of a step? Ask the
   chef." Tapping it starts listening, like the hat.
 

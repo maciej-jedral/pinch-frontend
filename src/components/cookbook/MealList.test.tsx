@@ -60,8 +60,12 @@ async function expectLine(text: string) {
   await waitFor(() => expect(line()).toBe(text));
 }
 
+/** The Meal names listed, without the row that adds one. */
 const names = () =>
-  screen.queryAllByRole("link").map((link) => link.textContent);
+  screen
+    .queryAllByRole("link")
+    .map((link) => link.textContent)
+    .filter((name) => name !== "+ Add a meal");
 
 describe("MealList", () => {
   it("lists the Meals as links and marks the shown one", () => {
@@ -78,6 +82,19 @@ describe("MealList", () => {
     expect(
       screen.getByRole("link", { name: "Banana oat pancakes" }),
     ).toHaveAttribute("aria-current", "page");
+  });
+
+  it("ends the full list with a row adding a Meal, gone while searching", () => {
+    renderList();
+
+    const links = screen.getAllByRole("link");
+    expect(links.at(-1)).toHaveTextContent("+ Add a meal");
+    expect(links.at(-1)).toHaveAttribute("href", "/meals/new");
+
+    fireEvent.change(screen.getByRole("searchbox"), {
+      target: { value: "oats" },
+    });
+    expect(screen.queryByRole("link", { name: "+ Add a meal" })).toBeNull();
   });
 
   it("filters by name, ignoring case", () => {
