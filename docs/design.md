@@ -39,14 +39,15 @@ The colours are CSS variables in `src/app/globals.css`, mapped to Tailwind under
 
 Geist Sans (`font-sans`), two weights: normal and `font-medium`.
 
-| Role                                | Phones            | From `md` up      |
-| ----------------------------------- | ----------------- | ----------------- |
-| Controls: tabs, links, column heads | 14 px `text-sm`   | 14 px `text-sm`   |
-| Content: lists, steps, tables       | 16 px `text-base` | 16 px `text-base` |
-| The screen's title                  | 24 px `text-2xl`  | 24 px `text-2xl`  |
+| Role                          | Phones            | From `md` up      |
+| ----------------------------- | ----------------- | ----------------- |
+| Controls: links, column heads | 14 px `text-sm`   | 14 px `text-sm`   |
+| Content: lists, steps, tables | 16 px `text-base` | 16 px `text-base` |
+| The screen's title            | 24 px `text-2xl`  | 24 px `text-2xl`  |
 
 - Lists of names on phones are the one exception: 18 px (`text-lg`), reading like a menu.
-- The wordmark is 18 px `font-medium` beside a 40 px logo.
+- The tabs are 16 px (`text-base`), like content.
+- The wordmark is 18 px `font-medium` beside a 40 px logo; both lead to the front page.
 - Large text is slightly tighter and balanced: `tracking-tight text-balance`.
 - Numbers use tabular figures: `tabular-nums`. Energy is a whole number, other Nutrients one decimal
   (`src/lib/format.ts`).
