@@ -1,5 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { fetchMeal, fetchMeals, REVALIDATE_SECONDS } from "./meals";
+import {
+  addMeal,
+  fetchMeal,
+  fetchMeals,
+  MEALS_TAG,
+  REVALIDATE_SECONDS,
+  type NewMeal,
+} from "./meals";
 
 vi.mock("next/navigation", () => ({
   notFound: () => {
@@ -28,7 +35,7 @@ function respond(status: number, body: unknown = {}) {
 }
 
 describe("fetchMeals", () => {
-  it("returns the list, cached for an hour", async () => {
+  it("returns the list, cached for an hour under the Meals tag", async () => {
     respond(200, [{ id: "a", name: "Overnight oats" }]);
 
     await expect(fetchMeals()).resolves.toEqual([
@@ -36,7 +43,7 @@ describe("fetchMeals", () => {
     ]);
     expect(fetchMock).toHaveBeenCalledWith(
       expect.stringMatching(/\/api\/meals$/),
-      { next: { revalidate: REVALIDATE_SECONDS } },
+      { next: { revalidate: REVALIDATE_SECONDS, tags: [MEALS_TAG] } },
     );
     expect(REVALIDATE_SECONDS).toBe(3600);
   });
@@ -70,5 +77,58 @@ describe("fetchMeal", () => {
     respond(404, { error: "Meal not found" });
 
     await expect(fetchMeal("nope")).rejects.toThrow("NEXT_NOT_FOUND");
+  });
+});
+
+describe("addMeal", () => {
+  const meal: NewMeal = {
+    name: "Scrambled eggs",
+    servings: 1,
+    ingredients: [{ foodId: "egg", amount: 2, measureId: "m-egg" }],
+    steps: ["Stir."],
+  };
+
+  it("posts the Meal as JSON and returns its id", async () => {
+    respond(201, { id: "new-id" });
+
+    await expect(addMeal(meal)).resolves.toEqual({
+      kind: "added",
+      id: "new-id",
+    });
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe("http://localhost:8000/api/meals");
+    expect(init?.method).toBe("POST");
+    expect(init?.headers).toEqual({ "Content-Type": "application/json" });
+    expect(init?.body).toBe(JSON.stringify(meal));
+  });
+
+  it("returns the backend's message for a refused Meal", async () => {
+    respond(422, { error: "Ingredient 1 is not a food in the catalog." });
+
+    await expect(addMeal(meal)).resolves.toEqual({
+      kind: "invalid",
+      message: "Ingredient 1 is not a food in the catalog.",
+    });
+  });
+
+  it("knows when the day's limit is used up", async () => {
+    respond(429, { error: "…" });
+
+    await expect(addMeal(meal)).resolves.toEqual({ kind: "tooMany" });
+  });
+
+  it.each([503, 500, 201])(
+    "fails on %i without a usable body",
+    async (status) => {
+      respond(status, status === 201 ? {} : { error: "…" });
+
+      await expect(addMeal(meal)).resolves.toEqual({ kind: "failed" });
+    },
+  );
+
+  it("fails without a network", async () => {
+    fetchMock.mockRejectedValue(new TypeError("Failed to fetch"));
+
+    await expect(addMeal(meal)).resolves.toEqual({ kind: "failed" });
   });
 });

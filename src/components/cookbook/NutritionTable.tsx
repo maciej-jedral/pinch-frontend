@@ -23,7 +23,7 @@ export default function NutritionTable({
   const label = open ? "Hide breakdown" : "Show breakdown";
 
   return (
-    <div className="-mt-6 overflow-x-auto">
+    <div className="-mt-6 overflow-x-auto [scrollbar-width:thin]">
       {/* The header row is always two lines tall, so the breakdown's column heads fill
           space that is already there; -mt-6 takes back the spare line while it is empty. */}
       <table className="border-separate border-spacing-0 text-base whitespace-nowrap tabular-nums">

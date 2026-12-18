@@ -59,6 +59,7 @@ function answerFor(result: ChefResult, meals: MealSummary[]): Answer {
 export default function MealList({
   meals,
   shownId,
+  adding = false,
   mealOpen,
   welcome = false,
   onOpen,
@@ -67,6 +68,8 @@ export default function MealList({
   meals: MealSummary[];
   /** The Meal whose details are shown, marked in the list. */
   shownId: string | null;
+  /** The form adding a Meal is shown: its row is marked. */
+  adding?: boolean;
   /** A Meal is open: moving to another replaces the history entry instead of adding one. */
   mealOpen: boolean;
   /** Below md, the chef's welcome above the list while nothing is searched or answered. */
@@ -190,6 +193,8 @@ export default function MealList({
     answer?.kind === "meals" ? answer.meals : searchMeals(meals, query);
   const askRow = answer?.kind !== "meals" && query.trim() !== "";
   const showWelcome = welcome && query === "" && answer === null;
+  // The full list ends with a way to add a Meal: on phones the only one (spec 0007).
+  const showAdd = query === "" && answer === null;
 
   return (
     <>
@@ -298,6 +303,20 @@ export default function MealList({
                 ↵
               </span>
             </button>
+          </li>
+        )}
+        {showAdd && (
+          <li>
+            <Link
+              href="/meals/new"
+              replace={mealOpen}
+              scroll={!mealOpen}
+              onClick={onOpen}
+              aria-current={adding ? "page" : undefined}
+              className={`block w-full py-4 text-left text-lg leading-snug tracking-tight focus-visible:underline focus-visible:outline-none md:py-1.5 md:text-base md:tracking-normal ${adding ? "" : "text-neutral-500 hover:text-neutral-900 focus-visible:text-neutral-900"}`}
+            >
+              + Add a meal
+            </Link>
           </li>
         )}
       </ul>
