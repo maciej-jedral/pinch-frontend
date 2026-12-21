@@ -64,7 +64,7 @@ in the meta repo.
   300 for a change) or a recording (60 s at most, `useRecorder` `maxMs`) goes with the current form to
   `draftMeal` (`src/lib/chef.ts`, `POST /api/chef/meal-draft`: `drafted`, `nothingHeard`, `tooMany`, `off`).
   Enter or the quiet _Fill the form_ / _Send_ link sends; the hat at the line's right end records and thinks
-  while the chef writes, with `PotLoader` (the stirring pot) over the whole screen for at least 1 s (`MIN_POT_MS`, `atLeast` in `src/lib/atLeast.ts`); Save shows the same `PotLoader`; the fields are a disabled `fieldset` meanwhile. `useMealDraft`
+  while the chef writes, with `PotLoader` (the stirring pot) over the whole screen for at least 2 s (`MIN_POT_MS`, `atLeast` in `src/lib/atLeast.ts`); Save shows the same `PotLoader`; the fields are a disabled `fieldset` meanwhile. `useMealDraft`
   keeps the form in `localStorage` (`pinch.meal.draft`, a `useSyncExternalStore` store; cleared by _Start
   over_ and after saving). `fromReply` maps the reply: a matched Food fills its row, an unmatched one stays
   `pending` and `FoodPicker` offers to add it; on picking, `resolveQuantity` (`src/lib/units.ts`) turns the

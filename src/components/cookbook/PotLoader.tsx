@@ -1,7 +1,7 @@
 import PotSpinner from "./PotSpinner";
 
 /** The pot stays at least this long, so a fast reply doesn't flash it. */
-export const MIN_POT_MS = 1_000;
+export const MIN_POT_MS = 2_000;
 
 /**
  * The chef at work over the whole screen: the logo's pot, all violet, its spoon stirring. Shown while the

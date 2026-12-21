@@ -185,14 +185,14 @@ describe("DraftChef", () => {
     ).toBeInTheDocument();
   });
 
-  it("keeps the pot up for at least a second", async () => {
+  it("keeps the pot up for at least two seconds", async () => {
     vi.mocked(draftMeal).mockResolvedValueOnce({ kind: "off" });
     render(<Chef />);
 
     await send("for two");
 
     expect(atLeast).toHaveBeenCalledWith(expect.any(Promise), MIN_POT_MS);
-    expect(MIN_POT_MS).toBe(1_000);
+    expect(MIN_POT_MS).toBe(2_000);
   });
 
   it("locks the line, sets the hat thinking and covers the screen with the pot while the chef works", async () => {

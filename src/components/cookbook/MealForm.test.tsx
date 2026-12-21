@@ -123,7 +123,7 @@ describe("MealForm", () => {
     expect(mealAdded).toHaveBeenCalled();
   });
 
-  it("covers the screen with the pot while saving, for at least a second", async () => {
+  it("covers the screen with the pot while saving, for at least two seconds", async () => {
     let finish: (value: Awaited<ReturnType<typeof addMeal>>) => void = () => {};
     vi.mocked(addMeal).mockReturnValue(
       new Promise((resolve) => {
