@@ -2,11 +2,16 @@ import { API_URL, BACKEND_INTERNAL_URL, CHEF_TIMEOUT_MS } from "./api";
 
 export type Measure = { id: string; name: string; amount: number };
 
+/** What a Food is made of; set by the backend, passed through and not shown. */
+export type FoodCategory =
+  "plant" | "dairy" | "egg" | "honey" | "fish" | "meat";
+
 /** A catalog Food as `GET /api/foods` lists it. */
 export type Food = {
   id: string;
   name: string;
   unit: "g" | "ml";
+  categories: FoodCategory[];
   measures: Measure[];
 };
 
@@ -46,11 +51,15 @@ export async function listFoods(): Promise<Food[]> {
 
 function readFood(json: unknown): { food: Food; per100: Per100 } | null {
   if (typeof json !== "object" || json === null) return null;
-  const { id, name, unit, measures, per100 } = json as Record<string, unknown>;
+  const { id, name, unit, categories, measures, per100 } = json as Record<
+    string,
+    unknown
+  >;
   if (
     typeof id !== "string" ||
     typeof name !== "string" ||
     (unit !== "g" && unit !== "ml") ||
+    !Array.isArray(categories) ||
     !Array.isArray(measures) ||
     typeof per100 !== "object" ||
     per100 === null
@@ -58,7 +67,13 @@ function readFood(json: unknown): { food: Food; per100: Per100 } | null {
     return null;
   }
   return {
-    food: { id, name, unit, measures: measures as Measure[] },
+    food: {
+      id,
+      name,
+      unit,
+      categories: categories as FoodCategory[],
+      measures: measures as Measure[],
+    },
     per100: per100 as Per100,
   };
 }

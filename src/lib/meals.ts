@@ -1,8 +1,11 @@
 import { notFound } from "next/navigation";
 import { API_URL, BACKEND_INTERNAL_URL } from "./api";
 
+/** What a Meal suits, worked out by the backend from its Foods' Categories; null when neither. */
+export type Diet = "vegan" | "vegetarian";
+
 /** One entry of the Meals list. */
-export type MealSummary = { id: string; name: string };
+export type MealSummary = { id: string; name: string; diet: Diet | null };
 
 export type NutrientAmount = { nutrient: string; unit: string; amount: number };
 
@@ -11,6 +14,7 @@ export type Meal = {
   id: string;
   name: string;
   yield: number;
+  diet: Diet | null;
   /** The steps in order; numbered by the UI. */
   preparation: string[];
   /** Quantities as given: `unit` is a Measure's name or the Food's unit. */

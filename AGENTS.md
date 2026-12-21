@@ -27,7 +27,11 @@ in the meta repo.
   `src/lib/meals.ts` fetches server side with `revalidate: 3600` (the list also tagged `meals`); a `404` is `notFound()`, any other
   failure throws and is never cached, so the last good page keeps being served. With no good page, the root
   `src/app/error.tsx` shows "Meals are unavailable right now". A Vercel build that can't reach the backend
-  fails. Formatting lives in `src/lib/format.ts`; the backend does all calculation. Icons, `apple-icon` and
+  fails. Formatting lives in `src/lib/format.ts`; the backend does all calculation.
+  A Meal's `diet` (`vegan`, `vegetarian` or null, from the backend, [spec 0009](../docs/specs/0009-vegetarian-and-vegan-meals.md))
+  shows as `DietMark` (a sprout or a leaf in `--diet`, leaf green): at the right edge of its `MealList` row, and
+  after "Serves N" with the word in `MealDetail`; any other value shows nothing. A Food's `categories`
+  are typed in `src/lib/foods.ts` and passed through, never shown. Icons, `apple-icon` and
   `manifest.ts` sit at the app root.
 - **The chef** ([spec 0005](../docs/specs/0005-ask-the-chef.md)) — a browser-side API call (`API_URL`
   and timeouts in `src/lib/api.ts`): `src/lib/chef.ts` posts typed words (JSON) or a recording (multipart `audio`) to

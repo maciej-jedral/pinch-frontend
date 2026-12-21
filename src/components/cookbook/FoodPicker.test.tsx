@@ -10,9 +10,9 @@ vi.mock("@/lib/foods", async (importOriginal) => ({
 }));
 
 const FOODS: Food[] = [
-  { id: "1", name: "Egg", unit: "g", measures: [] },
-  { id: "2", name: "Eggplant", unit: "g", measures: [] },
-  { id: "3", name: "Milk", unit: "ml", measures: [] },
+  { id: "1", name: "Egg", unit: "g", categories: ["plant"], measures: [] },
+  { id: "2", name: "Eggplant", unit: "g", categories: ["plant"], measures: [] },
+  { id: "3", name: "Milk", unit: "ml", categories: ["plant"], measures: [] },
 ];
 const PER100 = {
   energy: 149,
@@ -22,7 +22,13 @@ const PER100 = {
   fat: 0.5,
   fibre: 2.1,
 };
-const GARLIC: Food = { id: "9", name: "Garlic", unit: "g", measures: [] };
+const GARLIC: Food = {
+  id: "9",
+  name: "Garlic",
+  unit: "g",
+  categories: ["plant"],
+  measures: [],
+};
 
 function Picker({
   onPick = vi.fn(),

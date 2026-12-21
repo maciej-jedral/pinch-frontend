@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import DietMark from "./DietMark";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { askChef, MAX_TEXT_LENGTH, type ChefResult } from "@/lib/chef";
 import type { MealSummary } from "@/lib/meals";
@@ -278,9 +279,14 @@ export default function MealList({
                 scroll={!mealOpen}
                 onClick={onOpen}
                 aria-current={isShown ? "page" : undefined}
-                className={`block w-full py-4 text-left text-lg leading-snug tracking-tight text-balance focus-visible:underline focus-visible:outline-none md:py-1.5 md:text-base md:tracking-normal ${isShown ? "" : "md:text-neutral-500 md:hover:text-neutral-900 md:focus-visible:text-neutral-900"}`}
+                className={`flex w-full items-start gap-3 py-4 text-left text-lg leading-snug tracking-tight focus-visible:underline focus-visible:outline-none md:py-1.5 md:text-base md:tracking-normal ${isShown ? "" : "md:text-neutral-500 md:hover:text-neutral-900 md:focus-visible:text-neutral-900"}`}
               >
-                {meal.name}
+                <span className="min-w-0 text-balance">{meal.name}</span>
+                {/* A space for the accessible name: "Overnight oats Vegan". */}{" "}
+                {/* One line high, so the mark sits beside the first line of a long name. */}
+                <span className="ml-auto flex h-[1lh] shrink-0 items-center">
+                  <DietMark diet={meal.diet} />
+                </span>
               </Link>
             </li>
           );
