@@ -4,6 +4,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { askChef, type ChefResult } from "@/lib/chef";
@@ -64,7 +65,7 @@ async function expectLine(text: string) {
 const names = () =>
   screen
     .queryAllByRole("link")
-    .map((link) => link.textContent)
+    .map((link) => link.textContent?.trim())
     .filter((name) => name !== "+ Add a recipe");
 
 describe("MealList", () => {
@@ -77,11 +78,29 @@ describe("MealList", () => {
       "Spaghetti carbonara",
     ]);
     expect(
-      screen.getByRole("link", { name: "Overnight oats" }),
+      screen.getByRole("link", { name: "Overnight oats Vegan" }),
     ).toHaveAttribute("href", "/meals/2");
     expect(
-      screen.getByRole("link", { name: "Banana oat pancakes" }),
+      screen.getByRole("link", { name: "Banana oat pancakes Vegetarian" }),
     ).toHaveAttribute("aria-current", "page");
+  });
+
+  it("ends a Meal's row with its Diet mark, and nothing without a Diet", () => {
+    renderList();
+
+    const row = (name: string) =>
+      screen.getByRole("link", { name: new RegExp(`^${name}`) });
+    expect(
+      within(row("Overnight oats")).getByRole("img", { name: "Vegan" }),
+    ).toHaveAttribute("title", "Vegan");
+    expect(
+      within(row("Banana oat pancakes")).getByRole("img", {
+        name: "Vegetarian",
+      }),
+    ).toBeInTheDocument();
+    expect(
+      within(row("Spaghetti carbonara")).queryByRole("img"),
+    ).not.toBeInTheDocument();
   });
 
   it("ends the full list with a row adding a Meal, gone while searching", () => {
@@ -116,10 +135,12 @@ describe("MealList", () => {
 
     fireEvent.keyDown(search, { key: "ArrowDown" });
     expect(
-      screen.getByRole("link", { name: "Banana oat pancakes" }),
+      screen.getByRole("link", { name: "Banana oat pancakes Vegetarian" }),
     ).toHaveFocus();
     fireEvent.keyDown(document.activeElement!, { key: "ArrowDown" });
-    expect(screen.getByRole("link", { name: "Overnight oats" })).toHaveFocus();
+    expect(
+      screen.getByRole("link", { name: "Overnight oats Vegan" }),
+    ).toHaveFocus();
     fireEvent.keyDown(document.activeElement!, { key: "ArrowUp" });
     fireEvent.keyDown(document.activeElement!, { key: "ArrowUp" });
     expect(search).toHaveFocus();

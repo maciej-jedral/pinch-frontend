@@ -140,7 +140,8 @@ function readFood(json: unknown): Food | null {
     isString(food.name) &&
     (food.unit === "g" || food.unit === "ml") &&
     Array.isArray(food.measures)
-    ? (food as Food)
+    ? // A draft stored before Food Categories has none; they aren't shown.
+      { ...(food as Food), categories: food.categories ?? [] }
     : null;
 }
 

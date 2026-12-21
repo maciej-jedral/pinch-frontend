@@ -47,6 +47,24 @@ describe("MealDetail", () => {
     expect(within(panel()).getByText("200 g")).toBeInTheDocument();
   });
 
+  it("has no Diet beside the yield when the Meal has none", () => {
+    renderMeal();
+
+    expect(within(panel()).getByText("Serves 2")).toHaveTextContent(
+      /^Serves 2$/,
+    );
+    expect(panel().querySelector("[data-icon]")).toBeNull();
+  });
+
+  it("names the Meal's Diet beside the yield", () => {
+    navigation.params = { id: "2" };
+    renderMeal({ ...OATS, diet: "vegetarian" });
+
+    const line = within(panel()).getByText(/^Serves 1/);
+    expect(line).toHaveTextContent("Serves 1 · Vegetarian");
+    expect(line.querySelector("svg")).toHaveAttribute("data-icon", "leaf");
+  });
+
   it("numbers the Preparation steps", () => {
     renderMeal();
 

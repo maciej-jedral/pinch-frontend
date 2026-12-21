@@ -42,9 +42,16 @@ const FOODS: Food[] = [
     id: "egg",
     name: "Egg",
     unit: "g",
+    categories: ["plant"],
     measures: [{ id: "m-egg", name: "egg", amount: 50 }],
   },
-  { id: "butter", name: "Butter", unit: "g", measures: [] },
+  {
+    id: "butter",
+    name: "Butter",
+    unit: "g",
+    categories: ["plant"],
+    measures: [],
+  },
 ];
 
 beforeEach(() => {
@@ -308,6 +315,7 @@ const OATS: Food = {
   id: "oats",
   name: "Oats",
   unit: "g",
+  categories: ["plant"],
   measures: [{ id: "m-tbsp", name: "tablespoon", amount: 8 }],
 };
 

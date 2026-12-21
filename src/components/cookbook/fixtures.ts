@@ -1,9 +1,9 @@
 import type { Meal, MealSummary } from "@/lib/meals";
 
 export const MEALS: MealSummary[] = [
-  { id: "1", name: "Banana oat pancakes" },
-  { id: "2", name: "Overnight oats" },
-  { id: "3", name: "Spaghetti carbonara" },
+  { id: "1", name: "Banana oat pancakes", diet: "vegetarian" },
+  { id: "2", name: "Overnight oats", diet: "vegan" },
+  { id: "3", name: "Spaghetti carbonara", diet: null },
 ];
 
 const nutrition = (energy: number, protein: number) => [
@@ -15,6 +15,7 @@ export const CARBONARA: Meal = {
   id: "3",
   name: "Spaghetti carbonara",
   yield: 2,
+  diet: null,
   preparation: ["Crisp the guanciale.", "Boil the spaghetti."],
   ingredients: [
     { food: "Spaghetti", amount: 200, unit: "g" },
@@ -42,5 +43,6 @@ export const OATS: Meal = {
   id: "2",
   name: "Overnight oats",
   yield: 1,
+  diet: "vegan",
   ingredients: [{ food: "Oats", amount: 60, unit: "g" }],
 };

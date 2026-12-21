@@ -6,6 +6,7 @@ const GARLIC: Food = {
   id: "garlic",
   name: "Garlic",
   unit: "g",
+  categories: ["plant"],
   measures: [{ id: "m-clove", name: "Clove", amount: 3 }],
 };
 

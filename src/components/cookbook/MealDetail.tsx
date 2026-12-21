@@ -3,6 +3,7 @@
 import { formatQuantity } from "@/lib/format";
 import type { Meal } from "@/lib/meals";
 import { TABS, useCookbook } from "./Cookbook";
+import DietMark from "./DietMark";
 import MealChef from "./MealChef";
 import NutritionTable from "./NutritionTable";
 
@@ -77,6 +78,12 @@ export default function MealDetail({
             </ul>
             <p className="mt-6 text-sm text-neutral-500 tabular-nums">
               Serves {meal.yield}
+              {(meal.diet === "vegan" || meal.diet === "vegetarian") && (
+                <>
+                  {" · "}
+                  <DietMark diet={meal.diet} withWord />
+                </>
+              )}
             </p>
           </>
         )}

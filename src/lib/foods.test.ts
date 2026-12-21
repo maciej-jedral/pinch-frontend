@@ -25,6 +25,7 @@ const GARLIC = {
   id: "g1",
   name: "Garlic",
   unit: "g",
+  categories: ["plant"],
   measures: [{ id: "m1", name: "clove", amount: 5 }],
 };
 const PER100 = {
