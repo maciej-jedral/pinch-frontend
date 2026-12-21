@@ -4,12 +4,14 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { DraftReply } from "@/lib/chef";
 import type { Food } from "@/lib/foods";
+import { atLeast } from "@/lib/atLeast";
 import { addMeal, MEAL_LIMITS, type NewMeal } from "@/lib/meals";
 import { mealAdded } from "@/lib/revalidate";
 import { amountTyped, parseAmount, resolveQuantity } from "@/lib/units";
 import { useCookbook } from "./Cookbook";
 import CrossIcon from "./CrossIcon";
 import DraftChef from "./DraftChef";
+import PotLoader, { MIN_POT_MS } from "./PotLoader";
 import FoodPicker from "./FoodPicker";
 import SortableList from "./SortableList";
 import {
@@ -255,7 +257,7 @@ export default function MealForm({ foods }: { foods: Food[] }) {
       steps: steps.map((step) => step.text.trim()),
     };
     setSaving(true);
-    const result = await addMeal(meal);
+    const result = await atLeast(addMeal(meal), MIN_POT_MS);
     if (result.kind === "added") {
       clear();
       try {
@@ -569,6 +571,7 @@ export default function MealForm({ foods }: { foods: Food[] }) {
           {saving ? "Saving…" : "Save"}
         </button>
       </fieldset>
+      {saving && <PotLoader label="Saving the recipe…" />}
     </form>
   );
 }

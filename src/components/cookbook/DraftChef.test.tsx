@@ -2,11 +2,18 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { draftMeal, type DraftReply, type DraftRequest } from "@/lib/chef";
+import { atLeast } from "@/lib/atLeast";
 import DraftChef from "./DraftChef";
+import { MIN_POT_MS } from "./PotLoader";
 
 vi.mock("@/lib/chef", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/chef")>()),
   draftMeal: vi.fn(),
+}));
+
+// The pot's minimum time is checked in atLeast.test.ts; here replies land at once.
+vi.mock("@/lib/atLeast", () => ({
+  atLeast: vi.fn((promise: Promise<unknown>) => promise),
 }));
 
 class FakeRecorder {
@@ -178,7 +185,17 @@ describe("DraftChef", () => {
     ).toBeInTheDocument();
   });
 
-  it("locks the line and shows the pot while the chef works", async () => {
+  it("keeps the pot up for at least two seconds", async () => {
+    vi.mocked(draftMeal).mockResolvedValueOnce({ kind: "off" });
+    render(<Chef />);
+
+    await send("for two");
+
+    expect(atLeast).toHaveBeenCalledWith(expect.any(Promise), MIN_POT_MS);
+    expect(MIN_POT_MS).toBe(2_000);
+  });
+
+  it("locks the line, sets the hat thinking and covers the screen with the pot while the chef works", async () => {
     let finish: (
       value: Awaited<ReturnType<typeof draftMeal>>,
     ) => void = () => {};

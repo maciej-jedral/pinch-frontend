@@ -8,8 +8,9 @@ import {
   type DraftReply,
   type DraftRequest,
 } from "@/lib/chef";
+import { atLeast } from "@/lib/atLeast";
 import ChefHat from "./ChefHat";
-import PotSpinner from "./PotSpinner";
+import PotLoader, { MIN_POT_MS } from "./PotLoader";
 import { useRecorder } from "./useRecorder";
 import VoiceDots from "./VoiceDots";
 
@@ -64,7 +65,7 @@ export default function DraftChef({
   async function ask(words: string | Blob) {
     onBusy(true);
     setNote(null);
-    const result = await draftMeal(words, request());
+    const result = await atLeast(draftMeal(words, request()), MIN_POT_MS);
     if (!mounted.current) return;
     onBusy(false);
     if (result.kind === "drafted") {
@@ -188,8 +189,7 @@ export default function DraftChef({
         )}
         {busy ? (
           <span className="absolute -top-0.5 right-0 p-1 text-neutral-500">
-            <PotSpinner className="size-9" />
-            <span className="sr-only">The chef is writing…</span>
+            <ChefHat state="thinking" className="size-9" />
           </span>
         ) : (
           <button
@@ -255,6 +255,7 @@ export default function DraftChef({
           </button>
         )}
       </div>
+      {busy && <PotLoader label="The chef is writing…" />}
     </section>
   );
 }
