@@ -8,10 +8,12 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { draftMeal, type DraftResult } from "@/lib/chef";
 import { addFood, type Food } from "@/lib/foods";
+import { atLeast } from "@/lib/atLeast";
 import { addMeal } from "@/lib/meals";
 import { mealAdded } from "@/lib/revalidate";
 import { CookbookContext } from "./Cookbook";
 import MealForm from "./MealForm";
+import { MIN_POT_MS } from "./PotLoader";
 import { forgetLoadedDraft } from "./useMealDraft";
 
 const push = vi.fn();
@@ -119,6 +121,24 @@ describe("MealForm", () => {
       steps: ["Stir the eggs in butter."],
     });
     expect(mealAdded).toHaveBeenCalled();
+  });
+
+  it("covers the screen with the pot while saving, for at least a second", async () => {
+    let finish: (value: Awaited<ReturnType<typeof addMeal>>) => void = () => {};
+    vi.mocked(addMeal).mockReturnValue(
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+    );
+    renderForm();
+    fillScrambledEggs();
+
+    save();
+
+    expect(screen.getByText("Saving the recipe…")).toBeInTheDocument();
+    expect(atLeast).toHaveBeenCalledWith(expect.any(Promise), MIN_POT_MS);
+    await act(async () => finish({ kind: "failed" }));
+    expect(screen.queryByText("Saving the recipe…")).not.toBeInTheDocument();
   });
 
   it("shows the new Meal even when refreshing the list fails", async () => {

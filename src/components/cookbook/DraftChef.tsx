@@ -10,15 +10,12 @@ import {
 } from "@/lib/chef";
 import { atLeast } from "@/lib/atLeast";
 import ChefHat from "./ChefHat";
-import PotSpinner from "./PotSpinner";
+import PotLoader, { MIN_POT_MS } from "./PotLoader";
 import { useRecorder } from "./useRecorder";
 import VoiceDots from "./VoiceDots";
 
 /** Reading out a recipe takes longer than a search (spec 0008). */
 export const MAX_DRAFT_RECORDING_MS = 60_000;
-
-/** The pot stirs at least this long, so a fast reply doesn't flash it. */
-export const MIN_DRAFT_WORK_MS = 1_000;
 
 const quiet =
   "text-sm text-neutral-500 underline decoration-neutral-300 underline-offset-4 hover:text-neutral-900 focus-visible:text-neutral-900 focus-visible:outline-none";
@@ -68,10 +65,7 @@ export default function DraftChef({
   async function ask(words: string | Blob) {
     onBusy(true);
     setNote(null);
-    const result = await atLeast(
-      draftMeal(words, request()),
-      MIN_DRAFT_WORK_MS,
-    );
+    const result = await atLeast(draftMeal(words, request()), MIN_POT_MS);
     if (!mounted.current) return;
     onBusy(false);
     if (result.kind === "drafted") {
@@ -261,13 +255,7 @@ export default function DraftChef({
           </button>
         )}
       </div>
-      {busy && (
-        // The chef at work covers the whole screen: the pot of the logo, its spoon stirring.
-        <div className="fade-in fixed inset-0 z-50 flex items-center justify-center bg-background/80 text-brand">
-          <PotSpinner className="size-20" />
-          <span className="sr-only">The chef is writing…</span>
-        </div>
-      )}
+      {busy && <PotLoader label="The chef is writing…" />}
     </section>
   );
 }

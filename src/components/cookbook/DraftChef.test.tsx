@@ -3,7 +3,8 @@ import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { draftMeal, type DraftReply, type DraftRequest } from "@/lib/chef";
 import { atLeast } from "@/lib/atLeast";
-import DraftChef, { MIN_DRAFT_WORK_MS } from "./DraftChef";
+import DraftChef from "./DraftChef";
+import { MIN_POT_MS } from "./PotLoader";
 
 vi.mock("@/lib/chef", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/chef")>()),
@@ -190,11 +191,8 @@ describe("DraftChef", () => {
 
     await send("for two");
 
-    expect(atLeast).toHaveBeenCalledWith(
-      expect.any(Promise),
-      MIN_DRAFT_WORK_MS,
-    );
-    expect(MIN_DRAFT_WORK_MS).toBe(1_000);
+    expect(atLeast).toHaveBeenCalledWith(expect.any(Promise), MIN_POT_MS);
+    expect(MIN_POT_MS).toBe(1_000);
   });
 
   it("locks the line, sets the hat thinking and covers the screen with the pot while the chef works", async () => {
