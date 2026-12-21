@@ -62,11 +62,11 @@ export default function MealDetail({
         role="tabpanel"
         id="meal-panel"
         aria-labelledby={`tab-${tab}`}
-        className="fade-in mt-6"
+        className="fade-in sheet mt-6 px-5 py-6 md:max-w-xl md:px-8"
       >
         {tab === "Ingredients" && (
           <>
-            <ul className="max-w-md space-y-1.5 text-base">
+            <ul className="space-y-1.5 text-base">
               {meal.ingredients.map((ingredient, i) => (
                 <li key={i} className="flex justify-between gap-6">
                   <span>{ingredient.food}</span>

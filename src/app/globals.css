@@ -3,11 +3,13 @@
 /* Light only for now: see docs/design.md. */
 :root {
   --background: #fafaf9;
+  --surface: #fcfcfb;
+  --chef-tint: #f4f1fb;
   --foreground: #111;
   --brand: #6b4fbb;
   --problem: #a3472f;
   --added: #3f7652;
-  --diet: #3f9a55;
+  --diet: #2fa34a;
 }
 
 @theme inline {
@@ -17,6 +19,8 @@
   --color-problem: var(--problem);
   --color-added: var(--added);
   --color-diet: var(--diet);
+  --color-surface: var(--surface);
+  --color-chef-tint: var(--chef-tint);
   --font-sans: var(--font-geist-sans);
 }
 
@@ -28,6 +32,20 @@ body {
 
 button {
   cursor: pointer;
+}
+
+/* Depth: light panels on the page, square, one hairline, one soft shadow. */
+@utility sheet {
+  background-color: var(--surface);
+  border: 1px solid rgb(229 229 229 / 0.6);
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.04),
+    0 4px 14px -6px rgb(0 0 0 / 0.07);
+}
+
+/* Scrollbars keep a clear track on the page. */
+* {
+  scrollbar-color: rgb(0 0 0 / 0.25) transparent;
 }
 
 /* Motion is rare: a very short fade when a Meal or a tab appears, and the chef's hat and dots. */

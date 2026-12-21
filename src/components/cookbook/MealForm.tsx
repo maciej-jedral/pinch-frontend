@@ -331,242 +331,252 @@ export default function MealForm({ foods }: { foods: Food[] }) {
         </p>
       )}
 
-      <fieldset disabled={drafting} className="mt-6 min-w-0 space-y-8">
-        <div>
-          <label htmlFor="meal-name" className={label}>
-            Name
-          </label>
-          <input
-            id="meal-name"
-            type="text"
-            value={name}
-            maxLength={MEAL_LIMITS.name}
-            onChange={(event) => setName(event.target.value)}
-            aria-invalid={problem?.field === "meal-name"}
-            aria-describedby={describedBy("meal-name")}
-            className={`${line} w-full`}
-          />
-          {said("meal-name")}
-        </div>
-
-        <div>
-          <label htmlFor="meal-servings" className={label}>
-            Servings
-          </label>
-          <div className="flex items-center">
-            <button
-              type="button"
-              onClick={() => setServings(String(Math.max(servingCount - 1, 1)))}
-              disabled={servingCount <= 1}
-              aria-label="Fewer servings"
-              className={`${step} pr-3`}
-            >
-              −
-            </button>
+      <fieldset disabled={drafting} className="mt-6 min-w-0 space-y-4">
+        <div className="sheet space-y-8 p-5 md:p-6">
+          <div>
+            <label htmlFor="meal-name" className={label}>
+              Name
+            </label>
             <input
-              id="meal-servings"
+              id="meal-name"
               type="text"
-              inputMode="numeric"
-              value={servings}
-              onChange={(event) =>
-                setServings(event.target.value.replace(/\D/g, ""))
-              }
-              aria-invalid={problem?.field === "meal-servings"}
-              aria-describedby={describedBy("meal-servings")}
-              className={`${line} w-12 text-center tabular-nums`}
+              value={name}
+              maxLength={MEAL_LIMITS.name}
+              onChange={(event) => setName(event.target.value)}
+              aria-invalid={problem?.field === "meal-name"}
+              aria-describedby={describedBy("meal-name")}
+              className={`${line} w-full`}
             />
-            <button
-              type="button"
-              onClick={() =>
-                setServings(
-                  String(Math.min(servingCount + 1, MEAL_LIMITS.servings)),
-                )
-              }
-              disabled={servingCount >= MEAL_LIMITS.servings}
-              aria-label="More servings"
-              className={`${step} pl-3`}
-            >
-              +
-            </button>
+            {said("meal-name")}
           </div>
-          {said("meal-servings")}
+
+          <div>
+            <label htmlFor="meal-servings" className={label}>
+              Servings
+            </label>
+            <div className="flex items-center">
+              <button
+                type="button"
+                onClick={() =>
+                  setServings(String(Math.max(servingCount - 1, 1)))
+                }
+                disabled={servingCount <= 1}
+                aria-label="Fewer servings"
+                className={`${step} pr-3`}
+              >
+                −
+              </button>
+              <input
+                id="meal-servings"
+                type="text"
+                inputMode="numeric"
+                value={servings}
+                onChange={(event) =>
+                  setServings(event.target.value.replace(/\D/g, ""))
+                }
+                aria-invalid={problem?.field === "meal-servings"}
+                aria-describedby={describedBy("meal-servings")}
+                className={`${line} w-12 text-center tabular-nums`}
+              />
+              <button
+                type="button"
+                onClick={() =>
+                  setServings(
+                    String(Math.min(servingCount + 1, MEAL_LIMITS.servings)),
+                  )
+                }
+                disabled={servingCount >= MEAL_LIMITS.servings}
+                aria-label="More servings"
+                className={`${step} pl-3`}
+              >
+                +
+              </button>
+            </div>
+            {said("meal-servings")}
+          </div>
         </div>
 
-        <fieldset>
-          <legend className={label}>Ingredients</legend>
-          <SortableList
-            items={ingredients}
-            name={(i) => `Ingredient ${i + 1}`}
-            onMove={(from, to) =>
-              setIngredients((rows) => move(rows, from, to))
-            }
-            className="space-y-2"
-          >
-            {(row, index, handle) => (
-              <>
-                <div className="flex items-start gap-2">
-                  <span className="pt-2.5">{handle}</span>
-                  <FoodPicker
-                    id={`food-${row.key}`}
-                    label={`Ingredient ${index + 1}`}
-                    foods={catalog}
-                    food={row.food}
-                    pending={row.pending}
-                    describedBy={describedBy(`food-${row.key}`)}
-                    onPick={(food) => pickFood(row.key, food)}
-                    onAdded={(food) =>
-                      setCatalog((list) =>
-                        [...list, food].sort((a, b) =>
-                          a.name.localeCompare(b.name),
-                        ),
-                      )
-                    }
-                  />
-                  <input
-                    id={`amount-${row.key}`}
-                    type="text"
-                    inputMode="decimal"
-                    placeholder="0"
-                    value={row.amount}
-                    onChange={(event) =>
-                      updateIngredient(row.key, {
-                        amount: amountTyped(event.target.value),
-                      })
-                    }
-                    aria-label={`Ingredient ${index + 1}: quantity`}
-                    aria-invalid={problem?.field === `amount-${row.key}`}
-                    aria-describedby={describedBy(`amount-${row.key}`)}
-                    className={`${line} w-14 text-right tabular-nums sm:w-20`}
-                  />
-                  <select
-                    value={row.measureId ?? ""}
-                    disabled={row.food === null}
-                    onChange={(event) =>
-                      updateIngredient(row.key, {
-                        measureId:
-                          event.target.value === "" ? null : event.target.value,
-                      })
-                    }
-                    aria-label={`Ingredient ${index + 1}: unit`}
-                    className="w-16 shrink-0 border-b border-neutral-300 bg-transparent py-2 text-base outline-none focus:border-neutral-900 disabled:text-neutral-400 sm:w-24"
-                  >
-                    {/* A pending Food shows the unit the chef wrote until it is added. */}
-                    <option value="">
-                      {row.food?.unit ?? row.unit ?? "g"}
-                    </option>
-                    {row.food?.measures.map((measure) => (
-                      <option key={measure.id} value={measure.id}>
-                        {measure.name}
+        <div className="sheet p-5 md:p-6">
+          <fieldset>
+            <legend className={label}>Ingredients</legend>
+            <SortableList
+              items={ingredients}
+              name={(i) => `Ingredient ${i + 1}`}
+              onMove={(from, to) =>
+                setIngredients((rows) => move(rows, from, to))
+              }
+              className="space-y-2"
+            >
+              {(row, index, handle) => (
+                <>
+                  <div className="flex items-start gap-2">
+                    <span className="pt-2.5">{handle}</span>
+                    <FoodPicker
+                      id={`food-${row.key}`}
+                      label={`Ingredient ${index + 1}`}
+                      foods={catalog}
+                      food={row.food}
+                      pending={row.pending}
+                      describedBy={describedBy(`food-${row.key}`)}
+                      onPick={(food) => pickFood(row.key, food)}
+                      onAdded={(food) =>
+                        setCatalog((list) =>
+                          [...list, food].sort((a, b) =>
+                            a.name.localeCompare(b.name),
+                          ),
+                        )
+                      }
+                    />
+                    <input
+                      id={`amount-${row.key}`}
+                      type="text"
+                      inputMode="decimal"
+                      placeholder="0"
+                      value={row.amount}
+                      onChange={(event) =>
+                        updateIngredient(row.key, {
+                          amount: amountTyped(event.target.value),
+                        })
+                      }
+                      aria-label={`Ingredient ${index + 1}: quantity`}
+                      aria-invalid={problem?.field === `amount-${row.key}`}
+                      aria-describedby={describedBy(`amount-${row.key}`)}
+                      className={`${line} w-14 text-right tabular-nums sm:w-20`}
+                    />
+                    <select
+                      value={row.measureId ?? ""}
+                      disabled={row.food === null}
+                      onChange={(event) =>
+                        updateIngredient(row.key, {
+                          measureId:
+                            event.target.value === ""
+                              ? null
+                              : event.target.value,
+                        })
+                      }
+                      aria-label={`Ingredient ${index + 1}: unit`}
+                      className="w-16 shrink-0 border-b border-neutral-300 bg-transparent py-2 text-base outline-none focus:border-neutral-900 disabled:text-neutral-400 sm:w-24"
+                    >
+                      {/* A pending Food shows the unit the chef wrote until it is added. */}
+                      <option value="">
+                        {row.food?.unit ?? row.unit ?? "g"}
                       </option>
-                    ))}
-                  </select>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setIngredients((rows) =>
-                        rows.filter((each) => each.key !== row.key),
-                      )
-                    }
-                    aria-label={`Remove ingredient ${index + 1}`}
-                    className={`${remove} mt-2`}
-                  >
-                    <CrossIcon />
-                  </button>
-                </div>
-                <div className="pl-7">
-                  {said(`food-${row.key}`)}
-                  {said(`amount-${row.key}`)}
-                </div>
-              </>
-            )}
-          </SortableList>
-          <button
-            id="add-ingredient"
-            type="button"
-            onClick={() => {
-              const row = emptyIngredient();
-              setIngredients((rows) => [...rows, row]);
-              focus(`food-${row.key}`);
-            }}
-            aria-describedby={describedBy("add-ingredient")}
-            className={`${quiet} mt-3`}
-          >
-            + Add ingredient
-          </button>
-          {said("add-ingredient")}
-        </fieldset>
+                      {row.food?.measures.map((measure) => (
+                        <option key={measure.id} value={measure.id}>
+                          {measure.name}
+                        </option>
+                      ))}
+                    </select>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setIngredients((rows) =>
+                          rows.filter((each) => each.key !== row.key),
+                        )
+                      }
+                      aria-label={`Remove ingredient ${index + 1}`}
+                      className={`${remove} mt-2`}
+                    >
+                      <CrossIcon />
+                    </button>
+                  </div>
+                  <div className="pl-7">
+                    {said(`food-${row.key}`)}
+                    {said(`amount-${row.key}`)}
+                  </div>
+                </>
+              )}
+            </SortableList>
+            <button
+              id="add-ingredient"
+              type="button"
+              onClick={() => {
+                const row = emptyIngredient();
+                setIngredients((rows) => [...rows, row]);
+                focus(`food-${row.key}`);
+              }}
+              aria-describedby={describedBy("add-ingredient")}
+              className={`${quiet} mt-3`}
+            >
+              + Add ingredient
+            </button>
+            {said("add-ingredient")}
+          </fieldset>
+        </div>
 
-        <fieldset>
-          <legend className={label}>Preparation</legend>
-          <SortableList
-            items={steps}
-            name={(i) => `Step ${i + 1}`}
-            onMove={(from, to) => setSteps((rows) => move(rows, from, to))}
-            className="space-y-2"
-          >
-            {(step, index, handle) => (
-              <>
-                <div className="flex items-start gap-2">
-                  <span className="pt-2.5">{handle}</span>
-                  <span className="w-5 shrink-0 pt-2 text-right text-base text-neutral-400 tabular-nums">
-                    {index + 1}
-                  </span>
-                  <textarea
-                    id={`step-${step.key}`}
-                    rows={1}
-                    value={step.text}
-                    maxLength={MEAL_LIMITS.step}
-                    onChange={(event) =>
-                      setSteps((rows) =>
-                        rows.map((each) =>
-                          each.key === step.key
-                            ? { ...each, text: event.target.value }
-                            : each,
-                        ),
-                      )
-                    }
-                    aria-label={`Step ${index + 1}`}
-                    aria-invalid={problem?.field === `step-${step.key}`}
-                    aria-describedby={describedBy(`step-${step.key}`)}
-                    className={`${line} field-sizing-content min-w-0 flex-1 resize-none leading-relaxed`}
-                  />
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setSteps((rows) =>
-                        rows.filter((each) => each.key !== step.key),
-                      )
-                    }
-                    aria-label={`Remove step ${index + 1}`}
-                    className={`${remove} mt-2`}
-                  >
-                    <CrossIcon />
-                  </button>
-                </div>
-                <div className="pl-14">{said(`step-${step.key}`)}</div>
-              </>
-            )}
-          </SortableList>
-          <button
-            id="add-step"
-            type="button"
-            onClick={() => {
-              const step = emptyStep();
-              setSteps((rows) => [...rows, step]);
-              focus(`step-${step.key}`);
-            }}
-            aria-describedby={describedBy("add-step")}
-            className={`${quiet} mt-3`}
-          >
-            + Add step
-          </button>
-          {said("add-step")}
-        </fieldset>
+        <div className="sheet p-5 md:p-6">
+          <fieldset>
+            <legend className={label}>Preparation</legend>
+            <SortableList
+              items={steps}
+              name={(i) => `Step ${i + 1}`}
+              onMove={(from, to) => setSteps((rows) => move(rows, from, to))}
+              className="space-y-2"
+            >
+              {(step, index, handle) => (
+                <>
+                  <div className="flex items-start gap-2">
+                    <span className="pt-2.5">{handle}</span>
+                    <span className="w-5 shrink-0 pt-2 text-right text-base text-neutral-400 tabular-nums">
+                      {index + 1}
+                    </span>
+                    <textarea
+                      id={`step-${step.key}`}
+                      rows={1}
+                      value={step.text}
+                      maxLength={MEAL_LIMITS.step}
+                      onChange={(event) =>
+                        setSteps((rows) =>
+                          rows.map((each) =>
+                            each.key === step.key
+                              ? { ...each, text: event.target.value }
+                              : each,
+                          ),
+                        )
+                      }
+                      aria-label={`Step ${index + 1}`}
+                      aria-invalid={problem?.field === `step-${step.key}`}
+                      aria-describedby={describedBy(`step-${step.key}`)}
+                      className={`${line} field-sizing-content min-w-0 flex-1 resize-none leading-relaxed`}
+                    />
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setSteps((rows) =>
+                          rows.filter((each) => each.key !== step.key),
+                        )
+                      }
+                      aria-label={`Remove step ${index + 1}`}
+                      className={`${remove} mt-2`}
+                    >
+                      <CrossIcon />
+                    </button>
+                  </div>
+                  <div className="pl-14">{said(`step-${step.key}`)}</div>
+                </>
+              )}
+            </SortableList>
+            <button
+              id="add-step"
+              type="button"
+              onClick={() => {
+                const step = emptyStep();
+                setSteps((rows) => [...rows, step]);
+                focus(`step-${step.key}`);
+              }}
+              aria-describedby={describedBy("add-step")}
+              className={`${quiet} mt-3`}
+            >
+              + Add step
+            </button>
+            {said("add-step")}
+          </fieldset>
+        </div>
 
         <button
           type="submit"
           disabled={saving}
-          className="rounded-md border border-neutral-300 px-6 py-2 text-base font-medium transition-colors hover:border-neutral-900 focus-visible:border-neutral-900 focus-visible:outline-none disabled:border-neutral-200 disabled:text-neutral-500"
+          className="border border-neutral-300 px-6 py-2 text-base font-medium transition-colors hover:border-neutral-900 focus-visible:border-neutral-900 focus-visible:outline-none disabled:border-neutral-200 disabled:text-neutral-500"
         >
           {saving ? "Saving…" : "Save"}
         </button>

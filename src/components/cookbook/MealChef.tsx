@@ -11,8 +11,8 @@ import VoiceDots from "./VoiceDots";
 
 function ExchangeView({ exchange }: { exchange: Exchange }) {
   return (
-    <div className="fade-in space-y-1">
-      <p className="text-sm text-neutral-500">“{exchange.heard}”</p>
+    <div className="fade-in bg-chef-tint space-y-1 px-4 py-3">
+      <p className="text-sm text-neutral-600">“{exchange.heard}”</p>
       <p className="text-base leading-relaxed">{exchange.message}</p>
     </div>
   );
