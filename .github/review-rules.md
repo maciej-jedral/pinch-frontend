@@ -7,8 +7,10 @@ Applied by the AI reviewer on top of the shared prompt. Keep each rule short and
   you are.
 - **Server Components by default.** `'use client'` only where a component needs state, effects or browser
   APIs; keep it at the smallest leaf.
-- **The backend is called from the server.** Data comes from server-side fetch to
-  `BACKEND_INTERNAL_URL`; no backend URL or secret in client code or in a `NEXT_PUBLIC_` variable.
+- **Pages get their data from the server.** Rendered data comes from server-side fetch to
+  `BACKEND_INTERNAL_URL`. Only calls whose per-IP limit must see the visitor (the chef, adding Foods and
+  Meals) go from the browser to `NEXT_PUBLIC_API_URL`. No secret in client code or in a `NEXT_PUBLIC_`
+  variable.
 - **New behaviour has a test** (Vitest).
 - **Bundlers:** dev uses webpack and prod uses Turbopack. A real customisation in `next.config.ts`'s
   `webpack()` needs its Turbopack counterpart, and the empty `turbopack: {}` stays.

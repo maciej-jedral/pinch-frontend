@@ -13,4 +13,4 @@ This repo isn't meant to be run standalone — see the [`pinch`](https://github.
 
 ## Status
 
-Phase 1 scaffold: the homepage fetches the backend's `GET /api/hello` (server-side, over the Docker network) and renders it, proving the stack is wired end-to-end. No real UI, auth, or API design yet — that's Phase 2; see `AGENTS.md` in the meta-repo.
+Live at [pinchapp.fyi](https://pinchapp.fyi): a cookbook of Meals with their nutrition, an AI chef that finds Meals, answers questions about one and drafts new ones, and a form to add a Meal.
