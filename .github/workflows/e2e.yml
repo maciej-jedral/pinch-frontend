@@ -1,0 +1,131 @@
+# End-to-end test of adding a Meal (spec: docs/specs/0012-e2e-tests.md in the pinch meta repo).
+# A reusable workflow: called by e2e-pr.yml here and by pinch-backend's e2e.yml, each passing the
+# PR's commit and the other repo's main. It starts its own stack on the runner (Postgres, the
+# backend's prod image, `next build` + `next start`): no Groq key, no production values.
+name: E2E
+
+on:
+  workflow_call:
+    inputs:
+      backend-ref:
+        description: pinch-backend commit, branch or tag to test
+        type: string
+        required: true
+      frontend-ref:
+        description: pinch-frontend commit, branch or tag to test
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    name: Add a Meal
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      database:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_DB: pinch
+          POSTGRES_USER: pinch
+          POSTGRES_PASSWORD: pinch
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U pinch"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - name: Check out pinch-backend at ${{ inputs.backend-ref }}
+        uses: actions/checkout@v6
+        with:
+          repository: maciej-jedral/pinch-backend
+          ref: ${{ inputs.backend-ref }}
+          path: backend
+      - name: Check out pinch-frontend at ${{ inputs.frontend-ref }}
+        uses: actions/checkout@v6
+        with:
+          repository: maciej-jedral/pinch-frontend
+          ref: ${{ inputs.frontend-ref }}
+          path: frontend
+
+      - uses: docker/setup-buildx-action@v4
+      - name: Build the backend's prod image
+        uses: docker/build-push-action@v7
+        env:
+          # No build-record artifact: the only artifact is the Playwright report.
+          DOCKER_BUILD_RECORD_UPLOAD: false
+        with:
+          context: backend
+          target: prod
+          tags: pinch-backend:e2e
+          load: true
+          cache-from: type=gha,scope=e2e-backend
+          cache-to: type=gha,scope=e2e-backend,mode=max
+
+      # Host networking: the backend reaches Postgres on 127.0.0.1, and serves plain HTTP on :8000
+      # (the image's SERVER_NAME), where the browser and `next build` reach it.
+      - name: Start the backend
+        run: |
+          docker run -d --name backend --network host \
+            -e APP_SECRET="$(openssl rand -hex 16)" \
+            -e DATABASE_URL="postgresql://pinch:pinch@127.0.0.1:5432/pinch?serverVersion=18&charset=utf8" \
+            -e CORS_ALLOW_ORIGIN='^http://localhost:3000$' \
+            -e DEFAULT_URI=http://localhost:8000 \
+            -e GROQ_API_KEY= \
+            pinch-backend:e2e
+          for i in $(seq 1 30); do
+            curl -sf http://localhost:8000/api/hello >/dev/null && exit 0
+            sleep 2
+          done
+          docker logs backend
+          exit 1
+      - name: Migrate and load the seed Meals
+        run: |
+          docker exec backend bin/console doctrine:migrations:migrate --no-interaction
+          docker exec backend bin/console app:import-meals data/meals.json
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: frontend/package.json
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+        working-directory: frontend
+      - name: Build and start the frontend
+        working-directory: frontend
+        env:
+          BACKEND_INTERNAL_URL: http://localhost:8000
+          NEXT_PUBLIC_API_URL: http://localhost:8000
+        run: |
+          npm run build
+          nohup npm run start > next.log 2>&1 &
+          for i in $(seq 1 30); do
+            curl -sf http://localhost:3000/ >/dev/null && exit 0
+            sleep 2
+          done
+          cat next.log
+          exit 1
+
+      - name: Install Chromium
+        working-directory: frontend
+        run: npx playwright install --with-deps chromium
+      - name: Run the test
+        working-directory: frontend
+        run: npm run e2e
+
+      - name: Upload the Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: frontend/playwright-report/
+          retention-days: 14
+      - name: Show the logs
+        if: failure()
+        run: |
+          docker logs backend 2>&1 | tail -100
+          tail -100 frontend/next.log

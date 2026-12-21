@@ -36,6 +36,11 @@ in the meta repo. What each feature does: the specs in `../docs/specs/` and `doc
   `localStorage` (`useMealConversation`, `useMealDraft`); speech is the browser's `speechSynthesis`
   (`useSpeech`).
 - **Tests** mock the `src/lib` API calls; recording and speech are checked by hand.
+- **E2E** — Playwright in `e2e/` (how to run: `README.md`). Tests find elements by role and accessible
+  name or label only, and use seed Foods from the backend's `data/meals.json`: CI has no Groq key, and a
+  request to `/api/chef…` or `POST /api/foods` fails the test. Renaming a label means changing the test in
+  the same PR. The Playwright image tag in the meta repo's `docker-compose.yml` must match
+  `@playwright/test` (pinned exactly).
 - **Tooling** (inside the container): `npm test` (Vitest), `npm run lint`, `npm run typecheck`,
   `npm run format` (Prettier also checks this file).
 - **Hosting** — Vercel Hobby via the GitHub integration (push to `main` → prod, PR → preview), functions
@@ -43,7 +48,8 @@ in the meta repo. What each feature does: the specs in `../docs/specs/` and `doc
   are both `https://api.pinchapp.fyi` there; env changes need a manual Redeploy. Node 24 (`engines` in
   `package.json`, read by Vercel and CI).
 - **CI** — `.github/workflows/checks.yml`: on PRs and pushes to `main`, job **Checks** runs `npm ci`,
-  lint, typecheck, `format:check`, test (no build: Vercel builds every PR). `main` has a GitHub ruleset
+  lint, typecheck, `format:check`, test (no build: Vercel builds every PR). `e2e-pr.yml` calls the reusable
+  `e2e.yml` (check **E2E / Add a Meal**), which pinch-backend's PRs call too. `main` has a GitHub ruleset
   (no bypass): PR required, **Checks** and **Vercel** must pass. AI review rules for this repo:
   `.github/review-rules.md`.
 - **Bundlers** — webpack in dev, Turbopack in prod. `next.config.ts` has a `webpack()` override (watch
