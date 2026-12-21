@@ -352,7 +352,7 @@ export default function MealForm({ foods }: { foods: Food[] }) {
 
           <div>
             <label htmlFor="meal-servings" className={label}>
-              Servings
+              Portions
             </label>
             <div className="flex items-center">
               <button
