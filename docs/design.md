@@ -74,7 +74,7 @@ Geist Sans (`font-sans`), two weights: normal and `font-medium`.
   between tabs), and the three groups of the form (Name and Servings, Ingredients, Preparation). The
   list, headings, tabs and the chef's lines stay on the page.
 - **What the chef says** sits on the pale violet, square: the reply line above the list, the answers on
-  a Meal's page, and the chef's reply above the form.
+  a Meal's page, and the chef's reply above the form. Grey text on it is `neutral-600`, for contrast.
 - **The chef's welcome** at `/`: "Not sure what to cook? Tap [hat] and tell the chef.", the hat drawn
   in the line at 1.5 em, on the baseline, in the text's grey (not a button). From `md` up two centred
   lines in a panel in the detail pane (24 px, then 16 px grey), centred in its height, and no Meal is marked; on

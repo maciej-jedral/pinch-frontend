@@ -240,7 +240,7 @@ export default function MealList({
         <div role="status">
           {hat === "listening" && <span className="sr-only">Listening…</span>}
           {answer !== null && (
-            <p className="bg-chef-tint mt-3 flex items-center gap-2 py-2 pl-3 text-sm text-neutral-500">
+            <p className="bg-chef-tint mt-3 flex items-center gap-2 py-2 pl-3 text-sm text-neutral-600">
               {/* A long request is shortened; what the chef made of it always shows. */}
               <span className="flex min-w-0 whitespace-pre">
                 {answer.heard !== undefined && (

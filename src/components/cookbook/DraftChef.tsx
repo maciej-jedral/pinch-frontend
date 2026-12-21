@@ -216,7 +216,7 @@ export default function DraftChef({
       </div>
       <div
         role="status"
-        className={`flex min-h-6 items-baseline gap-3 text-sm text-neutral-500 ${replied ? "bg-chef-tint mt-2 px-3 py-2" : ""}`}
+        className={`flex min-h-6 items-baseline gap-3 text-sm ${replied ? "bg-chef-tint mt-2 px-3 py-2 text-neutral-600" : "text-neutral-500"}`}
       >
         <p className="min-w-0 flex-1">
           {said === null && text.trim() !== "" && !busy ? (
