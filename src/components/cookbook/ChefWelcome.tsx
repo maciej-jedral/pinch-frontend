@@ -32,7 +32,9 @@ export default function ChefWelcome({
     );
   }
   return (
-    <div className={`fade-in text-center text-balance ${className}`}>
+    <div
+      className={`fade-in sheet px-12 py-10 text-center text-balance ${className}`}
+    >
       <p className="text-2xl tracking-tight">Not sure what to cook?</p>
       <p className="mt-2 text-base text-neutral-500">
         <TapTheHat />

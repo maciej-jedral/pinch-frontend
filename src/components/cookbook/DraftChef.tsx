@@ -148,6 +148,9 @@ export default function DraftChef({
   }, [recorder.listening]);
 
   const said = tooLong ? "Start over to paste another recipe" : note;
+  // The chef's reply sits on its own tint, like everything the chef says.
+  const replied =
+    said === null && message !== null && (text.trim() === "" || busy);
 
   return (
     <section
@@ -213,7 +216,7 @@ export default function DraftChef({
       </div>
       <div
         role="status"
-        className="flex min-h-6 items-baseline gap-3 text-sm text-neutral-500"
+        className={`flex min-h-6 items-baseline gap-3 text-sm text-neutral-500 ${replied ? "bg-chef-tint mt-2 px-3 py-2" : ""}`}
       >
         <p className="min-w-0 flex-1">
           {said === null && text.trim() !== "" && !busy ? (

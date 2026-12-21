@@ -197,7 +197,7 @@ function Row({
     <li
       ref={setNodeRef}
       style={{ transform: CSS.Translate.toString(transform), transition }}
-      className={isDragging ? "bg-background relative z-10" : ""}
+      className={isDragging ? "bg-surface relative z-10" : ""}
     >
       {children(handle)}
     </li>

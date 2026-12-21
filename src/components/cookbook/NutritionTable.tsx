@@ -6,7 +6,7 @@ import type { Meal } from "@/lib/meals";
 
 const heading = "text-sm font-normal text-neutral-500";
 // The two left columns stay put while breakdown columns scroll under them.
-const pinned = "sticky bg-background";
+const pinned = "sticky bg-surface";
 
 /**
  * Nutrition per serving. The arrow in the heading opens the breakdown to the right (one column per

@@ -22,6 +22,8 @@ classes.
 | Use                               | Value                                | Class                                                   |
 | --------------------------------- | ------------------------------------ | ------------------------------------------------------- |
 | Background                        | `#fafaf9`                            | `bg-background`                                         |
+| Panels                            | `#fcfcfb`, a shade whiter            | `sheet` (see Panels)                                    |
+| What the chef says                | `#f4f1fb` (a pale violet)            | `bg-chef-tint`                                          |
 | Text                              | `#111`                               | `text-foreground`                                       |
 | Secondary text, inactive controls | Tailwind neutral 500                 | `text-neutral-500`                                      |
 | Step numbers, placeholders        | neutral 400                          | `text-neutral-400`, `placeholder:text-neutral-400`      |
@@ -30,11 +32,11 @@ classes.
 | Brand mark, and the chef at work  | `#6b4fbb`                            | `text-brand`                                            |
 | A broken rule, a failed save      | `#a3472f` (muted brick)              | `text-problem`, `aria-invalid:border-problem`           |
 | A new Food added by the chef      | `#3f7652` (muted sage)               | `text-added`                                            |
-| A Meal's Diet mark                | `#3f9a55` (leaf green)               | `text-diet`                                             |
+| A Meal's Diet mark                | `#2fa34a` (leaf green)               | `text-diet`                                             |
 
 The violet is the logo, the wordmark and the app icons, and otherwise only the chef: every hat on hover
 and focus, the hat while it listens, the dots in the field, the stroke round the hat while it thinks,
-the stirring spoon while it writes a Meal. Selection and focus
+the stirring spoon while it writes a Meal, and the pale violet behind what the chef says. Selection and focus
 are shown in greys and weight. The brick is only for what went wrong in a form, the sage only for a new Food the chef has added, and
 the leaf green only for a Meal's Diet mark, which keeps its colour on hover.
 
@@ -66,18 +68,23 @@ Geist Sans (`font-sans`), two weights: normal and `font-medium`.
 - Focus is shown by an underline or darker text (`focus-visible:underline`), not an outline ring.
 - From `md` up the search field's line is level with the chosen tab's underline; a change to the
   heading's height or the tabs' margin moves one of them.
-- No cards: everything is lines and text.
+- **Panels** give the content a little depth: `sheet` (`globals.css`), a square box in the panel colour
+  with a faint hairline and one soft shadow, no rounded corners. Only around content, never a whole
+  pane: the chef's welcome at `/`, a Meal's tab content (one width, `md:max-w-xl`, so it doesn't jump
+  between tabs), and the three groups of the form (Name and Servings, Ingredients, Preparation). The
+  list, headings, tabs and the chef's lines stay on the page.
+- **What the chef says** sits on the pale violet, square: the reply line above the list, the answers on
+  a Meal's page, and the chef's reply above the form.
 - **The chef's welcome** at `/`: "Not sure what to cook? Tap [hat] and tell the chef.", the hat drawn
   in the line at 1.5 em, on the baseline, in the text's grey (not a button). From `md` up two centred
-  lines in the detail pane (24 px, then 16 px grey), centred in its height, and no Meal is marked; on
+  lines in a panel in the detail pane (24 px, then 16 px grey), centred in its height, and no Meal is marked; on
   phones one 14 px grey line under the search field while nothing is searched or answered.
 - **Forms** (adding a Meal): small grey labels (`text-sm text-neutral-500`) over one-line fields;
   quiet text controls (`+ Add ingredient`, `+ Add step`, the × to remove a row); **Save**, the one
-  outlined button: `font-medium` in a hairline box (`rounded-md border-neutral-300`, dark on hover and
+  outlined button: `font-medium` in a hairline box (`border-neutral-300`, square, dark on hover and
   focus). Quantities and servings take only digits (and one decimal point or comma). A broken rule is one short brick line under its field, whose underline turns brick; a
   failure to save is one brick line at the top. A row is moved by a faint `⋮⋮` handle at its left (`neutral-400`, dark while moving). The
-  catalog's options open under the field, edged by a hairline and a soft shadow, the only shadow in
-  Pinch. A new Food the chef has added gets one sage line under it, "New food added, nutrition estimated",
+  catalog's options open under the field, edged by a hairline and a soft shadow, in the panel colour. A new Food the chef has added gets one sage line under it, "New food added, nutrition estimated",
   and a quiet _Details_ that opens its amounts per 100 in grey, credited to the chef (a toggle, not a hover, so it
   works on phones).
 - **The chef's line** above the form: one underlined field, level with the search line from `md` up,

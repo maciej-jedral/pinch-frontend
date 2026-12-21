@@ -187,7 +187,7 @@ export default function FoodPicker({
         role="listbox"
         aria-label={`${label}: foods`}
         hidden={!shown}
-        className="bg-background absolute inset-x-0 top-full z-20 border-b border-neutral-300 py-1 shadow-[0_8px_16px_-12px_rgb(0_0_0/0.25)]"
+        className="bg-surface absolute inset-x-0 top-full z-20 border-b border-neutral-300 py-1 shadow-[0_8px_16px_-12px_rgb(0_0_0/0.25)]"
       >
         {options.map((option, i) => (
           <li
