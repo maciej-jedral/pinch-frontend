@@ -1,0 +1,24 @@
+# Runs the end-to-end test (e2e.yml) on this PR's commit against pinch-backend's main
+# (spec: docs/specs/0012-e2e-tests.md in the pinch meta repo). Draft PRs are skipped; marking one
+# ready starts a run. A newer push cancels the older run on the same PR.
+name: E2E PR
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    name: E2E
+    if: ${{ !github.event.pull_request.draft }}
+    uses: ./.github/workflows/e2e.yml
+    with:
+      backend-ref: main
+      frontend-ref: ${{ github.event.pull_request.head.sha }}
