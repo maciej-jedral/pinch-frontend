@@ -108,8 +108,9 @@ hat only changes colour). No slide-ins.
   time: the hat stays still.
 - The chef thinking: the hat's outline fades to 30 % and a short violet stroke travels round it,
   2.4 s a lap (`hat-trace`).
-- The chef writing a Meal: the logo's pot takes the hat's place and its violet spoon stirs, 1.4 s
-  each way (`pot-stir`, `PotSpinner`).
+- The chef writing a Meal: the hat thinks as above, and the logo's pot (80 px, `neutral-500`) covers
+  the whole screen on `bg-background/80` while its violet spoon stirs, 1.4 s each way (`pot-stir`,
+  `PotSpinner`); it stays at least 1 s, however fast the reply.
 
 ## Layout
 

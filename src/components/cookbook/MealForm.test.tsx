@@ -25,6 +25,11 @@ vi.mock("@/lib/chef", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/chef")>()),
   draftMeal: vi.fn(),
 }));
+
+// The pot's minimum time is checked in atLeast.test.ts; here replies land at once.
+vi.mock("@/lib/atLeast", () => ({
+  atLeast: vi.fn((promise: Promise<unknown>) => promise),
+}));
 vi.mock("@/lib/foods", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/foods")>()),
   addFood: vi.fn(),

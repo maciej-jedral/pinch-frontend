@@ -1,6 +1,6 @@
 /**
- * The chef at work on a Meal Draft (spec 0008 R10): the pot of the logo with its spoon stirring, in place of
- * the hat. The spoon is violet, as the chef at work is; with reduced motion it stands still.
+ * The chef at work on a Meal Draft (spec 0008 R10): the pot of the logo with its spoon stirring, over the
+ * whole screen. The spoon is violet, as the chef at work is; with reduced motion it stands still.
  */
 export default function PotSpinner({ className = "" }: { className?: string }) {
   return (
