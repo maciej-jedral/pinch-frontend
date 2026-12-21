@@ -263,7 +263,7 @@ export default function DraftChef({
       </div>
       {busy && (
         // The chef at work covers the whole screen: the pot of the logo, its spoon stirring.
-        <div className="fade-in fixed inset-0 z-50 flex items-center justify-center bg-background/80 text-neutral-500">
+        <div className="fade-in fixed inset-0 z-50 flex items-center justify-center bg-background/80 text-brand">
           <PotSpinner className="size-20" />
           <span className="sr-only">The chef is writing…</span>
         </div>
