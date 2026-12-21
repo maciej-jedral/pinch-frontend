@@ -47,7 +47,7 @@ export function SproutIcon({ className = "size-4" }: { className?: string }) {
 }
 
 /**
- * A Meal's Diet in the quiet sage: a sprout for vegan, a leaf for vegetarian, nothing without a Diet.
+ * A Meal's Diet in leaf green: a sprout for vegan, a leaf for vegetarian, nothing without a Diet.
  * Alone it is an image named and titled after the Diet; `withWord` follows it with the word instead.
  */
 export default function DietMark({

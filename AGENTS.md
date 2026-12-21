@@ -29,7 +29,7 @@ in the meta repo.
   `src/app/error.tsx` shows "Meals are unavailable right now". A Vercel build that can't reach the backend
   fails. Formatting lives in `src/lib/format.ts`; the backend does all calculation.
   A Meal's `diet` (`vegan`, `vegetarian` or null, from the backend, [spec 0009](../docs/specs/0009-vegetarian-and-vegan-meals.md))
-  shows as `DietMark` (a sprout or a leaf in `--diet`): at the right edge of its `MealList` row, and
+  shows as `DietMark` (a sprout or a leaf in `--diet`, leaf green): at the right edge of its `MealList` row, and
   after "Serves N" with the word in `MealDetail`; any other value shows nothing. A Food's `categories`
   are typed in `src/lib/foods.ts` and passed through, never shown. Icons, `apple-icon` and
   `manifest.ts` sit at the app root.

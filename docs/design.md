@@ -30,13 +30,13 @@ classes.
 | Brand mark, and the chef at work  | `#6b4fbb`                            | `text-brand`                                            |
 | A broken rule, a failed save      | `#a3472f` (muted brick)              | `text-problem`, `aria-invalid:border-problem`           |
 | A new Food added by the chef      | `#3f7652` (muted sage)               | `text-added`                                            |
-| A Meal's Diet mark                | `#6f8f74` (quieter sage)             | `text-diet`                                             |
+| A Meal's Diet mark                | `#3f9a55` (leaf green)               | `text-diet`                                             |
 
 The violet is the logo, the wordmark and the app icons, and otherwise only the chef: every hat on hover
 and focus, the hat while it listens, the dots in the field, the stroke round the hat while it thinks,
 the stirring spoon while it writes a Meal. Selection and focus
 are shown in greys and weight. The brick is only for what went wrong in a form, the sage only for a new Food the chef has added, and
-the quieter sage only for a Meal's Diet mark, which keeps its colour on hover.
+the leaf green only for a Meal's Diet mark, which keeps its colour on hover.
 
 The colours are CSS variables in `src/app/globals.css`, mapped to Tailwind under `@theme`.
 
@@ -97,8 +97,8 @@ Rare, and drawn in one thin line: 32 × 32 viewBox, `strokeWidth={1.5}`, round c
 `stroke="currentColor"`, `aria-hidden`. Today: the pot logo (`Logo`, 40 px) and the chef's hat
 (`ChefHat`, 36 px in the search field, `neutral-400` at rest), and a Meal's Diet mark (`DietMark`,
 16 px, `text-diet`): a sprout (two leaves on a short stem) for vegan, a leaf with a midrib for
-vegetarian, one per Meal, the stricter it earns. In the Meal list it ends the row at the right edge, a
-long name truncating before it, with "Vegan" or "Vegetarian" as its accessible name and tooltip; on a
+vegetarian, one per Meal, the stricter it earns. In the Meal list it ends the row at the right edge,
+beside the first line of a long name, which wraps as before, with "Vegan" or "Vegetarian" as its accessible name and tooltip; on a
 Meal's page it follows "Serves N" with the word: "Serves 2 · [leaf] Vegetarian". The servings are words ("Serves 2"), not
 a mark. Small controls are drawn the same way at their size: the reply line's × (16 px, 1.25 stroke).
 Direction and Enter use text glyphs (`←`, `→`, `↵`), with the action as the accessible name and tooltip.

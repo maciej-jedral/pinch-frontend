@@ -279,11 +279,14 @@ export default function MealList({
                 scroll={!mealOpen}
                 onClick={onOpen}
                 aria-current={isShown ? "page" : undefined}
-                className={`flex w-full items-center gap-3 py-4 text-left text-lg leading-snug tracking-tight focus-visible:underline focus-visible:outline-none md:py-1.5 md:text-base md:tracking-normal ${isShown ? "" : "md:text-neutral-500 md:hover:text-neutral-900 md:focus-visible:text-neutral-900"}`}
+                className={`flex w-full items-start gap-3 py-4 text-left text-lg leading-snug tracking-tight focus-visible:underline focus-visible:outline-none md:py-1.5 md:text-base md:tracking-normal ${isShown ? "" : "md:text-neutral-500 md:hover:text-neutral-900 md:focus-visible:text-neutral-900"}`}
               >
-                <span className="min-w-0 truncate">{meal.name}</span>
+                <span className="min-w-0 text-balance">{meal.name}</span>
                 {/* A space for the accessible name: "Overnight oats Vegan". */}{" "}
-                <DietMark diet={meal.diet} className="ml-auto shrink-0" />
+                {/* One line high, so the mark sits beside the first line of a long name. */}
+                <span className="ml-auto flex h-[1lh] shrink-0 items-center">
+                  <DietMark diet={meal.diet} />
+                </span>
               </Link>
             </li>
           );
