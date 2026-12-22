@@ -1,7 +1,12 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import type { DraftReply, DraftRequest, Metric } from "@/lib/chef";
+import type {
+  DraftIngredient,
+  DraftReply,
+  DraftRequest,
+  Metric,
+} from "@/lib/chef";
 import type { Food } from "@/lib/foods";
 import { MEAL_LIMITS } from "@/lib/meals";
 import { amountText, parseAmount } from "@/lib/units";
@@ -14,9 +19,12 @@ export type IngredientRow = {
   amount: string;
   /** null: the Food's own unit. */
   measureId: string | null;
-  /** For a pending Food: the unit the recipe used and its metric amount, to resolve once it is added. */
+  /**
+   * For a pending Food: the unit the recipe used and what one of it is in g or ml, to resolve once the Food
+   * is added. Per unit, so it still holds when the amount is edited meanwhile.
+   */
   unit: string | null;
-  metric: Metric | null;
+  metricPerUnit: Metric | null;
 };
 export type StepRow = { key: string; text: string };
 
@@ -40,7 +48,7 @@ export const emptyIngredient = (key = newKey()): IngredientRow => ({
   amount: "",
   measureId: null,
   unit: null,
-  metric: null,
+  metricPerUnit: null,
 });
 export const emptyStep = (key = newKey()): StepRow => ({ key, text: "" });
 
@@ -98,6 +106,27 @@ export function toRequest(draft: MealFormDraft): DraftRequest {
   };
 }
 
+/** The chef gave the draft back as it was sent: it declined, or there was nothing to change. */
+export function isUnchanged(reply: DraftReply, sent: DraftRequest): boolean {
+  const asSent: DraftRequest = {
+    name: reply.name,
+    servings: reply.servings,
+    ingredients: reply.ingredients.map(({ food, amount, unit }) => ({
+      food,
+      amount,
+      unit,
+    })),
+    steps: reply.steps,
+  };
+  return JSON.stringify(asSent) === JSON.stringify(sent);
+}
+
+function metricPerUnit({ amount, metric }: DraftIngredient): Metric | null {
+  return amount !== null && amount > 0 && metric !== null
+    ? { amount: metric.amount / amount, unit: metric.unit }
+    : null;
+}
+
 /** The chef's draft as the form shows it, with new rows; a Food the catalog lacks waits as a name. */
 export function fromReply(reply: DraftReply, catalog: Food[]): MealFormDraft {
   const ingredients = reply.ingredients.map((ingredient): IngredientRow => {
@@ -113,7 +142,7 @@ export function fromReply(reply: DraftReply, catalog: Food[]): MealFormDraft {
           ? ingredient.measureId
           : null,
       unit: food === null ? ingredient.unit : null,
-      metric: food === null ? ingredient.metric : null,
+      metricPerUnit: food === null ? metricPerUnit(ingredient) : null,
     };
   });
   const steps = reply.steps.map((text) => ({ ...emptyStep(), text }));
@@ -173,10 +202,10 @@ function read(): MealFormDraft | null {
           amount: isString(row.amount) ? row.amount : "",
           measureId: isString(row.measureId) ? row.measureId : null,
           unit: isString(row.unit) ? row.unit : null,
-          metric:
-            typeof row.metric?.amount === "number" &&
-            (row.metric.unit === "g" || row.metric.unit === "ml")
-              ? row.metric
+          metricPerUnit:
+            typeof row.metricPerUnit?.amount === "number" &&
+            (row.metricPerUnit.unit === "g" || row.metricPerUnit.unit === "ml")
+              ? row.metricPerUnit
               : null,
         };
       }),

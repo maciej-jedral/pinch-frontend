@@ -24,11 +24,15 @@ export function amountText(amount: number | null): string {
 /**
  * The quantity of an Ingredient whose Food was just picked or added, from what the chef wrote for it
  * (spec 0008 R6, R12): a Measure of that name, the Food's own unit, or the metric amount in the Food's
- * unit; otherwise the amount is left blank.
+ * unit, counted for the amount as it is now; otherwise the amount is left blank.
  */
 export function resolveQuantity(
   food: Food,
-  ingredient: { amount: string; unit: string | null; metric: Metric | null },
+  ingredient: {
+    amount: string;
+    unit: string | null;
+    metricPerUnit: Metric | null;
+  },
 ): { amount: string; measureId: string | null } {
   const unit = ingredient.unit?.trim().toLowerCase() ?? null;
   const measure = food.measures.find(
@@ -40,8 +44,12 @@ export function resolveQuantity(
   if (unit === food.unit && ingredient.amount !== "") {
     return { amount: ingredient.amount, measureId: null };
   }
-  if (ingredient.amount !== "" && ingredient.metric?.unit === food.unit) {
-    return { amount: amountText(ingredient.metric.amount), measureId: null };
+  const amount = parseAmount(ingredient.amount);
+  if (amount > 0 && ingredient.metricPerUnit?.unit === food.unit) {
+    return {
+      amount: amountText(amount * ingredient.metricPerUnit.amount),
+      measureId: null,
+    };
   }
   return { amount: "", measureId: null };
 }
