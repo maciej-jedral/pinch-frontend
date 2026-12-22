@@ -355,6 +355,33 @@ const PANCAKES = {
   },
 } satisfies DraftResult;
 
+/** Nothing changed: the sent draft comes back, without the metric amounts it was sent without. */
+const REFUSAL = {
+  kind: "drafted",
+  message: "I only help with this recipe.",
+  draft: {
+    ...PANCAKES.draft,
+    ingredients: PANCAKES.draft.ingredients.map((ingredient) => ({
+      ...ingredient,
+      metric: null,
+    })),
+  },
+} satisfies DraftResult;
+
+const OATS_ADDED = {
+  kind: "food",
+  food: OATS,
+  per100: {
+    energy: 379,
+    protein: 13,
+    carbohydrate: 60,
+    sugar: 1,
+    fat: 7,
+    fibre: 10,
+  },
+  created: true,
+} as const;
+
 async function tellTheChef(text: string, result: DraftResult = PANCAKES) {
   vi.mocked(draftMeal).mockResolvedValueOnce(result);
   const field = screen.getByRole("textbox", { name: "Tell the chef" });
@@ -399,19 +426,7 @@ describe("MealForm with the chef", () => {
   });
 
   it("gives an added Food the quantity the chef wrote, to every row waiting for it", async () => {
-    vi.mocked(addFood).mockResolvedValue({
-      kind: "food",
-      food: OATS,
-      per100: {
-        energy: 379,
-        protein: 13,
-        carbohydrate: 60,
-        sugar: 1,
-        fat: 7,
-        fibre: 10,
-      },
-      created: true,
-    });
+    vi.mocked(addFood).mockResolvedValue(OATS_ADDED);
     renderForm();
     await tellTheChef("pancakes");
 
@@ -432,6 +447,22 @@ describe("MealForm with the chef", () => {
     expect(
       screen.queryByRole("button", { name: /as a new food/ }),
     ).not.toBeInTheDocument();
+  });
+
+  it("counts an added Food's grams for the quantity as edited, not as the chef wrote it", async () => {
+    vi.mocked(addFood).mockResolvedValue(OATS_ADDED);
+    renderForm();
+    await tellTheChef("pancakes");
+    type("Ingredient 3: quantity", "");
+    type("Ingredient 3: quantity", "2");
+
+    await act(async () => {
+      fireEvent.click(
+        screen.getAllByRole("button", { name: "Add “Oats” as a new food" })[0],
+      );
+    });
+
+    expect(valueOf("Ingredient 3: quantity")).toBe("180");
   });
 
   it("sends the whole form with a change, hand edits included", async () => {
@@ -484,6 +515,37 @@ describe("MealForm with the chef", () => {
     expect(
       screen.queryByRole("button", { name: "Undo" }),
     ).not.toBeInTheDocument();
+  });
+
+  it("keeps the form and the last Undo when the chef changes nothing", async () => {
+    renderForm();
+    type("Name", "My pancakes");
+    await tellTheChef("pancakes");
+
+    await tellTheChef("what's the weather?", REFUSAL);
+
+    expect(
+      screen.getByText("I only help with this recipe."),
+    ).toBeInTheDocument();
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+    });
+    expect(valueOf("Name")).toBe("My pancakes");
+  });
+
+  it("keeps a waiting Food's grams when the chef changes nothing", async () => {
+    vi.mocked(addFood).mockResolvedValue(OATS_ADDED);
+    renderForm();
+    await tellTheChef("pancakes");
+    await tellTheChef("what's the weather?", REFUSAL);
+
+    await act(async () => {
+      fireEvent.click(
+        screen.getAllByRole("button", { name: "Add “Oats” as a new food" })[0],
+      );
+    });
+
+    expect(valueOf("Ingredient 3: quantity")).toBe("90");
   });
 
   it("locks the form while the chef works", async () => {

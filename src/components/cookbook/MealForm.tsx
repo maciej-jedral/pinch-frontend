@@ -19,6 +19,7 @@ import {
   emptyStep,
   fromReply,
   isBlank,
+  isUnchanged,
   newKey,
   toRequest,
   useMealDraft,
@@ -200,7 +201,7 @@ export default function MealForm({ foods }: { foods: Food[] }) {
             food,
             pending: null,
             unit: null,
-            metric: null,
+            metricPerUnit: null,
           };
         }
         if (food !== null && same(row)) {
@@ -212,7 +213,7 @@ export default function MealForm({ foods }: { foods: Food[] }) {
             food,
             pending: null,
             unit: null,
-            metric: null,
+            metricPerUnit: null,
           };
         }
         return row;
@@ -220,7 +221,9 @@ export default function MealForm({ foods }: { foods: Food[] }) {
     });
   }
 
+  /** A reply that changes nothing leaves the form, and the Undo of the last change, as they were. */
   function drafted(reply: DraftReply) {
+    if (isUnchanged(reply, toRequest(draft))) return;
     const after = fromReply(reply, catalog);
     setUndo({ before: draft, after });
     setDraft(after);

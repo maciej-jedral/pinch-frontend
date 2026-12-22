@@ -16,14 +16,14 @@ describe("resolveQuantity", () => {
       resolveQuantity(GARLIC, {
         amount: "2",
         unit: "clove",
-        metric: { amount: 6, unit: "g" },
+        metricPerUnit: { amount: 3, unit: "g" },
       }),
     ).toEqual({ amount: "2", measureId: "m-clove" });
   });
 
   it("keeps an amount in the Food's own unit", () => {
     expect(
-      resolveQuantity(GARLIC, { amount: "10", unit: "G", metric: null }),
+      resolveQuantity(GARLIC, { amount: "10", unit: "G", metricPerUnit: null }),
     ).toEqual({ amount: "10", measureId: null });
   });
 
@@ -32,9 +32,19 @@ describe("resolveQuantity", () => {
       resolveQuantity(GARLIC, {
         amount: "1",
         unit: "head",
-        metric: { amount: 40.1234, unit: "g" },
+        metricPerUnit: { amount: 40.1234, unit: "g" },
       }),
     ).toEqual({ amount: "40.123", measureId: null });
+  });
+
+  it("counts the metric amount for the quantity in the field", () => {
+    expect(
+      resolveQuantity(GARLIC, {
+        amount: "1,5",
+        unit: "head",
+        metricPerUnit: { amount: 40, unit: "g" },
+      }),
+    ).toEqual({ amount: "60", measureId: null });
   });
 
   it("leaves the amount blank otherwise", () => {
@@ -42,11 +52,11 @@ describe("resolveQuantity", () => {
       resolveQuantity(GARLIC, {
         amount: "1",
         unit: "cup",
-        metric: { amount: 240, unit: "ml" },
+        metricPerUnit: { amount: 240, unit: "ml" },
       }),
     ).toEqual({ amount: "", measureId: null });
     expect(
-      resolveQuantity(GARLIC, { amount: "", unit: null, metric: null }),
+      resolveQuantity(GARLIC, { amount: "", unit: null, metricPerUnit: null }),
     ).toEqual({ amount: "", measureId: null });
   });
 });

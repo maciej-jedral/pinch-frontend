@@ -32,7 +32,7 @@ const FILLED: MealFormDraft = {
       pending: "Oat flake",
       amount: "4",
       unit: "tablespoon",
-      metric: { amount: 32, unit: "g" },
+      metricPerUnit: { amount: 8, unit: "g" },
     },
     { ...emptyIngredient(), amount: "3" },
   ],
@@ -76,7 +76,10 @@ describe("useMealDraft", () => {
     expect(draft.ingredients[0].food).toEqual(EGG);
     expect(draft.ingredients[0].measureId).toBe("m-egg");
     expect(draft.ingredients[2].pending).toBe("Oat flake");
-    expect(draft.ingredients[2].metric).toEqual({ amount: 32, unit: "g" });
+    expect(draft.ingredients[2].metricPerUnit).toEqual({
+      amount: 8,
+      unit: "g",
+    });
   });
 
   it("keeps a Food stored before Food Categories, with none", () => {
@@ -178,7 +181,7 @@ describe("fromReply", () => {
         pending: "Oat flake",
         amount: "4",
         unit: "tablespoon",
-        metric: { amount: 32, unit: "g" },
+        metricPerUnit: { amount: 8, unit: "g" },
       },
     ]);
     expect(draft.steps).toMatchObject([{ text: "" }]);
